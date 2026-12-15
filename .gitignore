@@ -36,3 +36,7 @@ pnpm-debug.log*
 
 # vite
 .vite/
+# Cloudflare build output and local test output
+.cloudflare/
+.test-dist/
+.dev.vars*
