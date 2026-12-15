@@ -180,10 +180,10 @@ const infoPages: Record<Exclude<PageId, "support">, { title: string; intro: stri
     title: "سياسة الخصوصية",
     intro: "نحترم خصوصيتك ونلتزم بحماية بياناتك. توضح هذه السياسة ما نجمعه، ولماذا نجمعه، وكيف نتعامل معه.",
     sections: [
-      { heading: "ما الذي نجمعه؟", paragraphs: ["عند الاشتراك في نشرتنا أو إنشاء حساب، قد نطلب اسمك وبريدك الإلكتروني فقط، وذلك لمراسلتك بخصوص التدريب والاشتراك."], list: ["الاسم والبريد الإلكتروني عند الاشتراك.", "بيانات التدريب الأساسية مثل تقدمك في البرنامج وعدد الأيام المكتملة.", "بيانات الدفع الأساسية التي يعالجها مزود الدفع الآمن مباشرة."] },
+      { heading: "ما الذي نجمعه؟", paragraphs: ["لا تتضمن النسخة الحالية إنشاء حسابات أو قاعدة بيانات أو حفظاً سحابياً لتقدم المتدرب. عند استخدام نموذج الدعم، يجهز الموقع رسالة في تطبيق البريد لديك، ولا تُرسل إلا إذا أكدت الإرسال من ذلك التطبيق."], list: ["لا نطلب بيانات حساب أو تسجيل دخول.", "لا يُحفظ تقدم التدريب على خادم في النسخة الحالية.", "بيانات نموذج الدعم تُمرر إلى تطبيق البريد فقط بعد اختيارك ذلك."] },
       { heading: "التسجيلات الصوتية", paragraphs: ["في التجربة المجانية، يبقى تسجيل صوتك على جهازك فقط. لا يتم رفع التسجيلات الصوتية إلى خوادمنا، ولا تُرسل إلى أي طرف ثالث، ولا تُستخدم لأي غرض آخر."] },
-      { heading: "بيانات الدفع", paragraphs: ["تتم عمليات الدفع عبر مزود دفع آمن ومتوافق مع معايير الحماية. نحن لا نستلم أرقام بطاقاتك ولا نخزنها على أنظمتنا."] },
-      { heading: "كيف نستخدم بياناتك؟", paragraphs: ["نستخدم بياناتك لتقديم الخدمة، وتحسين تجربة التدريب، والرد على طلبات الدعم. لا نبيع بياناتك الشخصية، ولا نشاركها مع معلنين، ولا نستخدمها لأغراض تسويقية دون موافقتك."] },
+      { heading: "بيانات الدفع", paragraphs: ["لا تتوفر عملية شراء أو معالجة دفع داخل النسخة الحالية. الأسعار الظاهرة تعريفية ولا تعني أن الاشتراك أو الدفع متاحان حالياً."] },
+      { heading: "كيف نستخدم بياناتك؟", paragraphs: ["تعمل تجربة التدريب داخل المتصفح. لا يتضمن الموقع حالياً نظام تحليلات أو حسابات أو مزامنة بيانات. إذا اخترت إرسال طلب دعم، فستنتقل الرسالة إلى تطبيق البريد لديك لتراجعها وترسلها بنفسك."] },
       { heading: "حقوقك", paragraphs: ["يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها في أي وقت. يكفي مراسلتنا على support@sotak.app وسنرد خلال مدة معقولة."] },
       { heading: "التواصل معنا", paragraphs: ["لأي استفسار حول الخصوصية، راسلنا على: support@sotak.app"] },
     ],
@@ -194,10 +194,10 @@ const infoPages: Record<Exclude<PageId, "support">, { title: string; intro: stri
     sections: [
       { heading: "طبيعة الخدمة", paragraphs: ["صَوْتَك منصة تدريب شخصي تساعدك على التحدث بثقة أمام الكاميرا من خلال تدريبات يومية قصيرة وأطر منظمة. الخدمة مخصصة للاستخدام الشخصي والتدريب الذاتي."] },
       { heading: "الأهلية", paragraphs: ["يجب أن يكون عمرك 16 سنة على الأقل لاستخدام الخدمة. إذا كنت دون ذلك، يلزم موافقة ولي الأمر أو الوصي القانوني."] },
-      { heading: "الاستخدام المقبول", paragraphs: ["نطلب منك عدم نشر محتوى مسيء أو مخالف، وعدم إساءة استخدام المنصة، وعدم مشاركة حسابك مع أشخاص آخرين. يمنحك الاشتراك حق الوصول لبرنامجك المختار فقط خلال مدة البرنامج المتفق عليها."] },
+      { heading: "الاستخدام المقبول", paragraphs: ["استخدم التمارين لأغراض التدريب الشخصي، ولا تستخدم الموقع لإرسال محتوى مخالف للقانون أو ينتهك حقوق الآخرين. لا توفر النسخة الحالية حسابات مستخدمين أو اشتراكات مفعّلة."] },
       { heading: "النتائج والالتزام", paragraphs: ["نلتزم بتقديم تدريب منظم ومواضيع يومية وأطر واضحة. لا نضمن نتيجة محددة، فالتحسن يعتمد على التزامك بالتدريب اليومي. دقيقة واحدة يوميًا بانتظام تصنع الفرق."] },
       { heading: "إيقاف الخدمة", paragraphs: ["نحتفظ بحق إيقاف الخدمة أو تعليق الحساب في حال إساءة الاستخدام أو مخالفة هذه الشروط، مع إشعارك عند الإمكان."] },
-      { heading: "الأسعار والدفع", paragraphs: ["جميع الأسعار معروضة بالدولار الأمريكي (USD). قد تتغير الأسعار مستقبلًا، وسيتم إشعارك قبل أي تغيير يؤثر على اشتراكك الحالي."] },
+      { heading: "الأسعار والدفع", paragraphs: ["الأسعار المعروضة بالدولار الأمريكي هي أسعار تعريفية فقط. لا توجد حالياً بوابة دفع أو عملية شراء أو اشتراك مفعّل من خلال الموقع."] },
     ],
   },
   cookies: {
@@ -205,10 +205,10 @@ const infoPages: Record<Exclude<PageId, "support">, { title: string; intro: stri
     intro: "نستخدم ملفات تعريف الارتباط (الكوكيز) بطريقة محدودة وواضحة لتحسين عمل المنصة وتجربتك.",
     sections: [
       { heading: "ما هي الكوكيز؟", paragraphs: ["الكوكيز ملفات صغيرة يخزنها متصفحك على جهازك. تساعد المواقع على تذكر تفضيلاتك والعمل بشكل صحيح."] },
-      { heading: "الكوكيز الأساسية", paragraphs: ["هذه ضرورية لعمل المنصة، مثل تسجيل الدخول وحفظ موضعك في التدريب وتشغيل المؤقت. لا تعمل الخدمة بشكل سليم بدونها."] },
-      { heading: "كوكيز التحليلات", paragraphs: ["نستخدم كوكيز تحليلات مجهولة المصدر لفهم كيفية استخدام المنصة، مثل الصفحات الأكثر زيارة، وذلك لتحسين المحتوى والتدريبات. لا نربط هذه البيانات بهويتك مباشرة."] },
+      { heading: "الكوكيز الأساسية", paragraphs: ["لا تستخدم النسخة الحالية ملفات تعريف ارتباط لتسجيل الدخول أو حفظ تقدم التدريب. يعمل المؤقت والتسجيل الصوتي داخل جلسة المتصفح."] },
+      { heading: "كوكيز التحليلات", paragraphs: ["لا تتضمن النسخة الحالية أدوات تحليلات أو كوكيز مخصصة لقياس الاستخدام. إذا أُضيفت خدمة تحليلات مستقبلاً، فسيتم تحديث هذه السياسة قبل تفعيلها."] },
       { heading: "التجربة المجانية", paragraphs: ["في التجربة المجانية لا نستخدم كوكيز إعلانية. لن ترى إعلانات مخصصة مبنية على نشاطك هنا."] },
-      { heading: "التحكم في الكوكيز", paragraphs: ["يمكنك تعطيل الكوكيز أو حذفها من إعدادات متصفحك في أي وقت. قد يؤثر ذلك على بعض وظائف المنصة مثل حفظ تقدمك."] },
+      { heading: "التحكم في الكوكيز", paragraphs: ["يمكنك إدارة ملفات تعريف الارتباط من إعدادات المتصفح. لا يعتمد المؤقت أو التسجيل المحلي في النسخة الحالية على كوكيز لحفظ التقدم."] },
     ],
   },
   about: {
@@ -245,7 +245,6 @@ export default function App() {
   const [supportEmail, setSupportEmail] = useState("");
   const [supportType, setSupportType] = useState("تقني");
   const [supportMessage, setSupportMessage] = useState("");
-  const [supportBusy, setSupportBusy] = useState(false);
   const [supportDone, setSupportDone] = useState(false);
   const [supportError, setSupportError] = useState<string | null>(null);
   const [waveBoost, setWaveBoost] = useState(false);
@@ -479,27 +478,24 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [activePage]);
 
-  const submitSupport = async (e: React.FormEvent) => {
+  const submitSupport = (e: React.FormEvent) => {
     e.preventDefault();
-    if (supportBusy) return;
-    if (!supportName.trim() || !supportEmail.trim() || !supportMessage.trim()) { setSupportError("يرجى تعبئة الاسم والبريد والرسالة."); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.trim())) { setSupportError("يرجى إدخال بريد إلكتروني صحيح."); return; }
-    setSupportBusy(true);
-    setSupportError(null);
-    setSupportDone(false);
-    const value = { name: supportName.trim(), email: supportEmail.trim(), type: supportType, message: supportMessage.trim(), created_at: new Date().toISOString() };
-    const idempotency_key = `support-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-    try {
-      const res = await fetch("actions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "records.create", args: { collection: "support_messages", value, idempotency_key } }) });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || !json || json.error) throw new Error(json?.error || "تعذر إرسال الرسالة. حاول مرة أخرى.");
-      setSupportDone(true);
-      setSupportName(""); setSupportEmail(""); setSupportMessage(""); setSupportType("تقني");
-    } catch (err) {
-      setSupportError(err instanceof Error ? err.message : "تعذر إرسال الرسالة. حاول مرة أخرى.");
-    } finally {
-      setSupportBusy(false);
+    if (!supportName.trim() || !supportEmail.trim() || !supportMessage.trim()) {
+      setSupportError("يرجى تعبئة الاسم والبريد والرسالة.");
+      return;
     }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supportEmail.trim())) {
+      setSupportError("يرجى إدخال بريد إلكتروني صحيح.");
+      return;
+    }
+
+    const subject = encodeURIComponent(`[صَوْتَك] ${supportType}`);
+    const body = encodeURIComponent(
+      `الاسم: ${supportName.trim()}\\nالبريد: ${supportEmail.trim()}\\nنوع الطلب: ${supportType}\\n\\nالرسالة:\\n${supportMessage.trim()}`
+    );
+    setSupportError(null);
+    window.location.href = `mailto:support@sotak.app?subject=${subject}&body=${body}`;
+    setSupportDone(true);
   };
 
   return (
@@ -1040,8 +1036,8 @@ export default function App() {
                       </div>
                     </div>
                     {supportError && <p role="alert" className="mt-4 rounded-2xl bg-[#ff4d4d]/15 px-4 py-3 text-sm font-bold leading-7 text-[#ff8a8a]">{supportError}</p>}
-                    {supportDone && <p role="status" className="mt-4 rounded-2xl bg-[var(--amber)]/15 px-4 py-3 text-sm font-black leading-7 text-[var(--amber-2)]">تم استلام رسالتك، سنرد عليك خلال 24 ساعة.</p>}
-                    <button type="submit" disabled={supportBusy} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--amber)] py-3.5 font-black text-[#1a1206] hover:bg-[var(--amber-2)] disabled:opacity-60"><Send size={17} /> {supportBusy ? "جارٍ الإرسال..." : "إرسال رسالة"}</button>
+                    {supportDone && <p role="status" className="mt-4 rounded-2xl bg-[var(--amber)]/15 px-4 py-3 text-sm font-black leading-7 text-[var(--amber-2)]">تم تجهيز الرسالة. راجعها وأرسلها من تطبيق البريد الذي فتحه المتصفح؛ لن تُرسل تلقائياً من الموقع.</p>}
+                    <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--amber)] py-3.5 font-black text-[#1a1206] hover:bg-[var(--amber-2)]"><Send size={17} /> فتح تطبيق البريد لإرسال الرسالة</button>
                   </form>
 
                   <div className="mt-6 flex flex-col items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
