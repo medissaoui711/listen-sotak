@@ -2,6 +2,7 @@ import React from 'react'
 import { useEffect, useRef, useState } from "react";
 import { frameworks, topics, sliderTopics, faqs, checkLabels, getNextIndex } from "./data/practice";
 import { buildSupportMailto, validateSupportForm } from "./lib/support";
+import { createSessionGuard, isRecorderActive, shouldKeepAudioChunk, stopTracks } from "./lib/recording";
 import { ArrowDown, ArrowLeft, ArrowRight, Award, BadgeCheck, Brain, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Download, Flame, Mail, Mic, Pause, Play, RotateCcw, Send, Sparkles, Square, Target, Timer, Trophy, X } from "lucide-react";
 
 function FacebookIcon() {
@@ -208,6 +209,8 @@ export default function App() {
   const streamRef = useRef<MediaStream | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const trialElapsedRef = useRef(0);
+  const recordingSessionRef = useRef(createSessionGuard());
+  const recordedUrlRef = useRef<string | null>(null);
 
   const framework = frameworks.find((f) => f.id === activeFramework)!;
 
@@ -246,13 +249,16 @@ export default function App() {
     return () => { if (trialTimerRef.current) window.clearInterval(trialTimerRef.current); };
   }, [trialRunning]);
 
-  // Stop the microphone tracks when the component unmounts.
+  // Invalidate pending permission requests and release browser resources on unmount.
   useEffect(() => () => {
-    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+    recordingSessionRef.current.invalidate();
+    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) {
       try { recorderRef.current.stop(); } catch { /* already stopped */ }
     }
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
+    recordedUrlRef.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -273,38 +279,68 @@ export default function App() {
   const trialFramework = trialFrameworks.find((f) => f.id === trialDemo)!;
 
   const stopStream = () => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    if (streamRef.current) stopTracks(streamRef.current.getTracks());
     streamRef.current = null;
   };
 
   const startRecording = async () => {
     setMicError(null);
-    if (recorderRef.current && recorderRef.current.state !== "inactive") return;
+    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       setMicError("لم نستطع الوصول للميكروفون. اسمح بالوصول من المتصفح ثم حاول مرة أخرى.");
       return;
     }
+
+    const sessionToken = recordingSessionRef.current.begin();
+    let acquiredStream: MediaStream | null = null;
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
+      acquiredStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!recordingSessionRef.current.isCurrent(sessionToken)) {
+        stopTracks(acquiredStream.getTracks());
+        return;
+      }
+
+      const sessionStream = acquiredStream;
+      streamRef.current = sessionStream;
       chunksRef.current = [];
-      const recorder = new MediaRecorder(stream);
+      const recorder = new MediaRecorder(sessionStream);
       recorderRef.current = recorder;
-      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        if (blob.size > 0) {
-          setRecordedUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
-          setRecordedDuration(trialElapsedRef.current);
+
+      recorder.ondataavailable = (event) => {
+        if (recordingSessionRef.current.isCurrent(sessionToken) && shouldKeepAudioChunk(event.data.size)) {
+          chunksRef.current.push(event.data);
         }
-        setIsRecording(false);
-        stopStream();
       };
+
+      recorder.onstop = () => {
+        if (recordingSessionRef.current.isCurrent(sessionToken)) {
+          const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+          if (blob.size > 0) {
+            const nextUrl = URL.createObjectURL(blob);
+            if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
+            recordedUrlRef.current = nextUrl;
+            setRecordedUrl(nextUrl);
+            setRecordedDuration(trialElapsedRef.current);
+          }
+          setIsRecording(false);
+        }
+
+        stopTracks(sessionStream.getTracks());
+        if (streamRef.current === sessionStream) streamRef.current = null;
+      };
+
       recorder.start(250);
       setIsRecording(true);
     } catch {
-      setMicError("لم نستطع الوصول للميكروفون. اسمح بالوصول من المتصفح ثم حاول مرة أخرى.");
-      setIsRecording(false);
+      if (acquiredStream) {
+        stopTracks(acquiredStream.getTracks());
+        if (streamRef.current === acquiredStream) streamRef.current = null;
+      }
+      if (recordingSessionRef.current.isCurrent(sessionToken)) {
+        setMicError("لم نستطع الوصول للميكروفون. اسمح بالوصول من المتصفح ثم حاول مرة أخرى.");
+        setIsRecording(false);
+      }
     }
   };
 
@@ -354,11 +390,14 @@ export default function App() {
   };
 
   const clearRecording = () => {
-    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+    recordingSessionRef.current.invalidate();
+    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) {
       try { recorderRef.current.stop(); } catch { /* ignore */ }
     }
     stopStream();
-    setRecordedUrl((old) => { if (old) URL.revokeObjectURL(old); return null; });
+    if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
+    recordedUrlRef.current = null;
+    setRecordedUrl(null);
     setRecordedDuration(0);
     setChecks([false, false, false]);
     setMicError(null);
