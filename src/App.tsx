@@ -1,5 +1,7 @@
 import React from 'react'
 import { useEffect, useRef, useState } from "react";
+import { frameworks, topics, sliderTopics, faqs, checkLabels, getNextIndex } from "./data/practice";
+import { buildSupportMailto, validateSupportForm } from "./lib/support";
 import { ArrowDown, ArrowLeft, ArrowRight, Award, BadgeCheck, Brain, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Download, Flame, Mail, Mic, Pause, Play, RotateCcw, Send, Sparkles, Square, Target, Timer, Trophy, X } from "lucide-react";
 
 function FacebookIcon() {
@@ -41,60 +43,6 @@ function SocialRow() {
   );
 }
 
-const frameworks = [
-  {
-    id: "PREP",
-    name: "PREP",
-    title: "ابدأ بالفكرة، واختم بها",
-    desc: "إطار سريع يجعل حديثك واضحًا من أول ثانية إلى آخر ثانية، حتى لو لم تجهّز مسبقًا.",
-    steps: [
-      { k: "Point", ar: "الفكرة", d: "قل رأيك بجملة واحدة واضحة." },
-      { k: "Reason", ar: "السبب", d: "اشرح لماذا تعتقد ذلك." },
-      { k: "Example", ar: "المثال", d: "ادعم كلامك بمثال حيّ." },
-      { k: "Point", ar: "الفكرة مجددًا", d: "أعد الفكرة لتثبت في ذهن المستمع." },
-    ],
-    use: "مثالي لآراء سريعة، واجتماعات، ومقابلات العمل.",
-  },
-  {
-    id: "STAR",
-    name: "STAR",
-    title: "حوّل تجربتك إلى قصة مقنعة",
-    desc: "إطار يبني قصتك بتسلسل منطقي يجعل المستمع يرى ما فعلته، لا أن يسمعه فقط.",
-    steps: [
-      { k: "Situation", ar: "الموقف", d: "ضع المستمع داخل المشهد." },
-      { k: "Task", ar: "المهمة", d: "وضّح ما كان مطلوبًا منك." },
-      { k: "Action", ar: "الفعل", d: "اشرح ما فعلته أنت تحديدًا." },
-      { k: "Result", ar: "النتيجة", d: "اختم بما تحقق وما تعلمته." },
-    ],
-    use: "مثالي للمقابلات، وعرض الإنجازات، ورواية التجارب.",
-  },
-  {
-    id: "PPF",
-    name: "PPF",
-    title: "من الماضي إلى المستقبل",
-    desc: "إطار يربط ما كان، بما هو الآن، بما سيكون، ويمنح حديثك عمقًا واتجاهًا.",
-    steps: [
-      { k: "Past", ar: "الماضي", d: "ابدأ مما حدث وكيف بدأ الأمر." },
-      { k: "Present", ar: "الحاضر", d: "صِف الوضع الآن وما تغيّر." },
-      { k: "Future", ar: "المستقبل", d: "اختم برؤيتك أو خطوتك القادمة." },
-    ],
-    use: "مثالي لعرض التطور، والمشاريع، والرؤية الشخصية.",
-  },
-  {
-    id: "MECE",
-    name: "MECE",
-    title: "قسّم الفكرة دون أن تضيع",
-    desc: "إطار ينظّم أفكارك في أقسام متكاملة لا تتكرر ولا تترك فراغًا.",
-    steps: [
-      { k: "Mutually Exclusive", ar: "بدون تكرار", d: "كل فكرة في مكانها فقط." },
-      { k: "Collectively Exhaustive", ar: "بدون نقص", d: "تغطي كل جوانب الموضوع." },
-      { k: "Structure", ar: "بنية واضحة", d: "رتبها من الأهم إلى الأقل أهمية." },
-      { k: "Conclusion", ar: "خلاصة", d: "اجمعها في رسالة واحدة قوية." },
-    ],
-    use: "مثالي للتحليل، والعروض المهنية، والقرارات المعقدة.",
-  },
-];
-
 const programs = [
   {
     name: "انطلق",
@@ -124,54 +72,6 @@ const programs = [
     popular: false,
   },
 ];
-
-const topics = [
-  { n: "01", text: "هل يجب أن يتعلم كل شخص مهارة التحدث أمام الكاميرا؟", tag: "رأي" },
-  { n: "02", text: "هل العمل الحر أفضل من الوظيفة؟", tag: "مقارنة" },
-  { n: "03", text: "هل الشهادة الجامعية ما زالت مهمة في زمن الذكاء الاصطناعي؟", tag: "مستقبل" },
-  { n: "04", text: "هل الذكاء الاصطناعي سيأخذ وظائفنا؟", tag: "مستقبل" },
-  { n: "05", text: "هل الفشل ضروري للنجاح؟", tag: "تجربة" },
-  { n: "06", text: "لو كان أمامك دقيقة لتقنع شركة بتوظيفك، ماذا ستقول؟", tag: "مقابلة" },
-  { n: "07", text: "ما العادة الصغيرة التي أحدثت فرقاً كبيراً في حياتك؟", tag: "تجربة" },
-  { n: "08", text: "هل الانضباط أهم من الحافز لتحقيق الأهداف؟", tag: "رأي" },
-  { n: "09", text: "كيف تتعامل مع النقد عندما لا تتفق معه؟", tag: "مهارات" },
-  { n: "10", text: "ما المهارة التي ينبغي أن يتعلمها الجميع اليوم؟", tag: "تعليم" },
-  { n: "11", text: "هل العمل عن بُعد يجعلنا أكثر إنتاجية؟", tag: "مقارنة" },
-  { n: "12", text: "احكِ عن قرار صعب اتخذته وما الذي تعلمته منه.", tag: "قصة" },
-  { n: "13", text: "كيف تشرح فكرة معقدة لشخص لا يعرف عنها شيئاً؟", tag: "تواصل" },
-  { n: "14", text: "ما الذي يجعل الفريق ناجحاً حتى مع اختلاف أفراده؟", tag: "عمل" },
-  { n: "15", text: "هل ينبغي أن تكون وسائل التواصل جزءاً من حياتنا المهنية؟", tag: "رأي" },
-  { n: "16", text: "ما الكتاب أو المحتوى الذي غيّر طريقة تفكيرك؟", tag: "ثقافة" },
-  { n: "17", text: "كيف تنظم وقتك عندما تتعدد المهام؟", tag: "إنتاجية" },
-  { n: "18", text: "ما الفرق بين الثقة بالنفس والغرور؟", tag: "تواصل" },
-  { n: "19", text: "هل المال هو المقياس الأهم للنجاح؟", tag: "نقاش" },
-  { n: "20", text: "صف مشروعاً تتمنى أن تبدأه ولماذا؟", tag: "طموح" },
-  { n: "21", text: "كيف تتصرف عندما تفشل خطتك في اللحظة الأخيرة؟", tag: "مواقف" },
-  { n: "22", text: "ما الذي يجعل العرض التقديمي مقنعاً وسهل التذكر؟", tag: "عروض" },
-  { n: "23", text: "هل يجب أن يغيّر الإنسان رأيه عندما تظهر أدلة جديدة؟", tag: "تفكير" },
-  { n: "24", text: "ما نصيحة مهنية كنت تتمنى سماعها في بداية مسيرتك؟", tag: "مهنة" },
-  { n: "25", text: "كيف تختار بين فرصة آمنة وفرصة تحمل مخاطرة محسوبة؟", tag: "قرارات" },
-  { n: "26", text: "ما دور الاستماع الجيد في بناء العلاقات؟", tag: "تواصل" },
-  { n: "27", text: "لو امتلكت ساعة إضافية كل يوم، كيف ستستخدمها؟", tag: "خيال" },
-  { n: "28", text: "ما التغيير الذي تتمنى رؤيته في مجتمعك؟", tag: "مجتمع" },
-  { n: "29", text: "كيف تحافظ على التعلم في عالم تتغير فيه المهارات بسرعة؟", tag: "تعلم" },
-  { n: "30", text: "قدّم نفسك في دقيقة واحدة بطريقة لا تُنسى.", tag: "تحدي" },
-];
-
-const sliderTopics = [
-  { text: "هل العمل الحر أفضل من الوظيفة؟", topicIndex: 1 },
-  { text: "هل الشهادة الجامعية ما زالت مهمة في زمن الذكاء الاصطناعي؟", topicIndex: 2 },
-  { text: "هل الفشل ضروري للنجاح؟", topicIndex: 4 },
-  { text: "هل الذكاء الاصطناعي سيأخذ وظائفنا أم سيصنع وظائف جديدة؟", topicIndex: 3 },
-];
-
-const faqs = [
-  { q: "هل أحتاج خبرة؟", a: "لا. تبدأ من الصفر، بمواضيع سهلة وإطار واحد، وتتدرج يومًا بعد يوم حتى تصل إلى مواضيع أصعب وأطول." },
-  { q: "كم أحتاج يوميًا؟", a: "60 ثانية فقط من التحدث. دقيقة واحدة مركّزة كل يوم تكفي لبناء العادة، وتحسين الوضوح، وكسر رهبة الكاميرا." },
-  { q: "هل أستطيع الإلغاء؟", a: "نعم. يمكنك الإلغاء في أي وقت، وتبقى الفيديوهات التي أنجزتها وملف تقدمك مرجعًا لك." },
-];
-
-const checkLabels = ["أكملت 60 ثانية", "قلت رأيي بوضوح", "ختمت بجملة واضحة"];
 
 type PageId = "privacy" | "terms" | "cookies" | "about" | "support";
 
@@ -284,7 +184,7 @@ export default function App() {
   }, [typedCount, reducedMotion, heroPrefix.length, heroPhrases.length]);
   useEffect(() => {
     if (reducedMotion || topicBarPaused) return;
-    topicBarTimerRef.current = window.setInterval(() => setTopicBarIndex((i) => (i + 1) % sliderTopics.length), 4000);
+    topicBarTimerRef.current = window.setInterval(() => setTopicBarIndex((i) => getNextIndex(i, sliderTopics.length)), 4000);
     return () => { if (topicBarTimerRef.current) window.clearInterval(topicBarTimerRef.current); };
   }, [reducedMotion, topicBarPaused, topicBarCycle]);
   useEffect(() => {
@@ -480,21 +380,20 @@ export default function App() {
 
   const submitSupport = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supportName.trim() || !supportEmail.trim() || !supportMessage.trim()) {
-      setSupportError("يرجى تعبئة الاسم والبريد والرسالة.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.trim())) {
-      setSupportError("يرجى إدخال بريد إلكتروني صحيح.");
+    const input = {
+      name: supportName,
+      email: supportEmail,
+      type: supportType,
+      message: supportMessage,
+    };
+    const validationError = validateSupportForm(input);
+    if (validationError) {
+      setSupportError(validationError);
       return;
     }
 
-    const subject = encodeURIComponent(`[صَوْتَك] ${supportType}`);
-    const body = encodeURIComponent(
-      `الاسم: ${supportName.trim()}\nالبريد: ${supportEmail.trim()}\nنوع الطلب: ${supportType}\n\nالرسالة:\n${supportMessage.trim()}`
-    );
     setSupportError(null);
-    window.location.href = `mailto:support@sotak.app?subject=${subject}&body=${body}`;
+    window.location.href = buildSupportMailto(input);
     setSupportDone(true);
   };
 
@@ -562,7 +461,7 @@ export default function App() {
                   <button
                     type="button"
                     aria-label="الموضوع التالي"
-                    onClick={() => { setTopicBarIndex((i) => (i + 1) % sliderTopics.length); setTopicBarCycle((c) => c + 1); }}
+                    onClick={() => { setTopicBarIndex((i) => getNextIndex(i, sliderTopics.length)); setTopicBarCycle((c) => c + 1); }}
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--line)] text-[var(--muted)] transition hover:border-[var(--amber)] hover:text-[var(--amber)]"
                   >
                     <ChevronLeft size={18} />
