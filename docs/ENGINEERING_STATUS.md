@@ -57,7 +57,7 @@ On pushes to `main` and manual workflow dispatch, CI:
 6. Fails the workflow if npm reports moderate, high, or critical dependency vulnerabilities.
 7. On `main`, deploys `dist/` to Cloudflare Workers when both required GitHub secrets are configured; otherwise it skips deployment.
 
-The baseline build and npm audit previously passed. The latest run for the current test and Cloudflare changes must be checked independently.
+Verified GitHub Actions run `49629013837` for commit `8cadf4688a1c7d141d20be6f746afa45b575586c` completed successfully: 10/10 unit tests passed, TypeScript passed, Vite production build passed, artifact upload passed, and the moderate/high/critical dependency gate passed. The Cloudflare deploy step ran but skipped because `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are not configured in repository Actions secrets; therefore no live deployment is claimed.
 
 ## Security and privacy notes
 
@@ -71,7 +71,7 @@ The baseline build and npm audit previously passed. The latest run for the curre
 
 These are genuine architecture/product decisions, not implemented assumptions:
 
-1. **Hosting:** Cloudflare Workers Static Assets is the selected hosting target. The current pipeline publishes the frontend only.
+1. **Hosting:** Cloudflare Workers Static Assets is the selected hosting target. The current pipeline publishes the frontend only after both Cloudflare secrets are configured. Current deployment status: skipped pending secrets.
 2. **Backend and database:** choose the service and data ownership model before implementing accounts, progress synchronization, or support ticket storage.
 3. **Payments:** select the provider, supported countries/currencies, webhook trust model, refunds, and subscription lifecycle before enabling paid plans.
 4. **Social channels:** supply verified destination URLs before making social icons clickable.
