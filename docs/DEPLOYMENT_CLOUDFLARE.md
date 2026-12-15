@@ -1,86 +1,46 @@
-# Cloudflare Deployment Runbook
+# Cloudflare Deployment Notes
 
-Status: Prepared; first deployment is not yet verified.
-Target: Cloudflare Workers Static Assets.
-Worker name: `sotak` (from `package.json`).
+Status: **Not approved / Not executed** (reviewed 2026-12-16).
 
-## Architecture decision
+## Important status correction
 
-The current application is a client-rendered React/Vite SPA with no server-side API. Deploy the generated `dist/` directory as static assets on Cloudflare Workers. Do not use GitHub Pages or Cloudflare Pages for this project.
+This document is retained as deployment research, not as an approved or completed deployment configuration.
 
-Cloudflare's current CLI supports deploying an assets-only directory directly with `cf deploy <directory>`; when no Cloudflare project config exists, the Worker name is derived from the package name. This avoids introducing a Worker entrypoint or backend before one is needed.
+The repository currently contains a React/Vite SPA and a GitHub Actions workflow that builds and tests it. The workflow's former step named "Cloudflare Pages deployment" only emitted echo statements. It did not call Cloudflare, create a Worker, deploy assets, or verify a live URL.
 
-References:
-- [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
-- [Cloudflare CLI: deploy an existing project](https://developers.cloudflare.com/cf/projects/)
-- [Cloudflare React + Vite guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/react/)
+The repository does not currently establish whether the intended target is:
+- Cloudflare Pages, or
+- Cloudflare Workers Static Assets.
 
-## Build configuration
+These are distinct deployment models. Do not combine their configuration or claim either is active without an explicit decision.
 
-- Vite base path is `/`, suitable for the Worker root/custom domain.
-- Build output: `dist/`.
-- Package name: `sotak`; expected Worker name: `sotak`.
-- Deployment command: `npx --yes cf@1.1.0 deploy dist`.
-- No Wrangler config or Wrangler dependency is introduced.
-- No API, database, user accounts, or persistent learner progress are deployed by this step.
+## Build facts
 
-## GitHub Actions configuration
+- Build command: `npm run build`
+- Output directory: `dist/`
+- Vite base path: `/`
+- No application API or database is deployed by the current build.
 
-Workflow: `.github/workflows/deploy.yml`.
+## Decision required
 
-The pipeline:
-1. Installs the lockfile exactly with `npm ci`.
-2. Runs `npm test`.
-3. Runs the dependency audit and production build.
-4. Uploads the build artifact.
-5. Blocks deployment if npm reports moderate, high, or critical vulnerabilities.
-6. On pushes to `main`, deploys only when both secrets below are present.
+Before changing CI or deploying:
+1. Select Pages or Workers Static Assets.
+2. Confirm Cloudflare account and project/Worker identity.
+3. Confirm domain/custom-domain requirements.
+4. Define minimum token permissions.
+5. Add credentials through GitHub Actions Secrets only.
+6. Approve production deployment explicitly.
 
-Required GitHub repository Actions secrets:
+## Verification required
 
-| Secret | Purpose |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Scoped token used by the Cloudflare CLI |
-| `CLOUDFLARE_ACCOUNT_ID` | Explicit account target for deterministic deployment |
-
-Do not put either value in repository files, workflow literals, or logs.
-
-For the token, grant only the Workers deployment permissions required by the CLI. Cloudflare's documented Workers deployment role is Workers Editor; API-token setup may additionally require Account Settings Read and the user identity read scopes used by the CLI. Do not grant DNS, Zone, billing, or unrelated product permissions unless a separate domain operation requires them.
-
-## Manual local deployment
-
-After authenticating the Cloudflare CLI in a trusted local environment and confirming the account:
-
-```bash
-npm ci
-npm test
-npm run build
-npx --yes cf@1.1.0 deploy dist
-```
-
-The deployment is not considered complete until the CLI reports success and the deployed Worker URL returns the app.
-
-## Verification checklist
-
-After the first deployment:
-
-- [ ] Worker `sotak` exists in the intended Cloudflare account.
-- [ ] Worker deployment is successful and a `workers.dev` URL or custom domain is attached.
-- [ ] Root path returns the Arabic RTL application.
-- [ ] Vite JS and CSS assets return HTTP 200.
-- [ ] Refreshing the root path does not produce a 404.
-- [ ] A missing asset returns a genuine 404, not the SPA HTML document.
-- [ ] Browser console has no uncaught runtime errors.
-- [ ] Microphone permission and MediaRecorder behavior are checked on HTTPS.
-- [ ] Cloudflare Logs/observability are reviewed after initial traffic.
+A deployment is complete only when the provider reports success and the actual deployed URL passes:
+- root route HTTP 200;
+- JS/CSS assets HTTP 200;
+- refresh behavior;
+- missing asset returns genuine 404;
+- no uncaught runtime errors;
+- HTTPS microphone permission and recording smoke checks.
 
 ## Rollback
 
-Use Cloudflare Worker version/deployment history to roll back to the last known-good version. Do not delete Worker resources as part of routine rollback.
-
-## Current blockers / pending operator actions
-
-- The GitHub Actions secret values are not readable through the available GitHub integration; configure them in repository Settings → Secrets and variables → Actions.
-- A Cloudflare account connection is available for read-only inspection. The account currently has no Worker named `sotak`; the existing Worker list contains a separate project only.
-- No production deployment has been run from this repository yet.
-- Custom domain attachment is intentionally not automated because the required domain/zone has not been specified.
+Document the provider-specific version rollback process after selecting the target. No rollback procedure has been executed or verified.
