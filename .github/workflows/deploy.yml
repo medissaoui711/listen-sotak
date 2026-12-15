@@ -32,6 +32,9 @@ jobs:
       - name: Audit dependencies
         run: npm audit --json > npm-audit.json || true
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Validate and build
         run: npm run build
 
@@ -49,3 +52,15 @@ jobs:
       - name: Enforce dependency security gate
         run: |
           node -e 'const v = require("./npm-audit.json").metadata.vulnerabilities; const blocking = v.moderate + v.high + v.critical; if (blocking > 0) { console.error("Dependency audit failed:", v); process.exit(1); }'
+
+      - name: Deploy to Cloudflare Workers
+        if: github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare deployment skipped. Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."
+            exit 0
+          fi
+          npx --yes cf@1.1.0 deploy dist
