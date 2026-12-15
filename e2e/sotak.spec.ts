@@ -23,14 +23,16 @@ test("FAQ controls keep their answer region connected and toggle visibility", as
   expect(answerId).toBeTruthy();
   const answer = page.locator(`#${answerId}`);
   await expect(answer).toBeAttached();
-
-  await firstQuestion.click();
   await expect(firstQuestion).toHaveAttribute("aria-expanded", "true");
   await expect(answer).toBeVisible();
 
   await firstQuestion.click();
   await expect(firstQuestion).toHaveAttribute("aria-expanded", "false");
   await expect(answer).toBeHidden();
+
+  await firstQuestion.click();
+  await expect(firstQuestion).toHaveAttribute("aria-expanded", "true");
+  await expect(answer).toBeVisible();
 });
 
 test("information dialog traps keyboard focus, closes on Escape and restores its trigger", async ({ page }) => {
@@ -42,7 +44,7 @@ test("information dialog traps keyboard focus, closes on Escape and restores its
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("aria-modal", "true");
-  const initialFocus = dialog.getByRole("button", { name: "عودة" });
+  const initialFocus = dialog.getByRole("button", { name: "عودة", exact: true });
   await expect(initialFocus).toBeFocused();
 
   await page.keyboard.press("Shift+Tab");
