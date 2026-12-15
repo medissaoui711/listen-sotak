@@ -1,4 +1,4 @@
-name: Deploy SOTAK to GitHub Pages
+name: Validate SOTAK
 
 on:
   push:
@@ -7,15 +7,14 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: "sotak-validation"
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: TypeScript and production build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,21 +29,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build
+      - name: Validate and build
         run: npm run build
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
-          path: ./dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: sotak-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
