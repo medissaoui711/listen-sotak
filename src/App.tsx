@@ -219,7 +219,7 @@ export default function App() {
   const framework = frameworks.find((f) => f.id === activeFramework)!;
 
   const normalizeTopicText = (value: string) => value.toLocaleLowerCase("ar")
-    .replace(/[\\u064B-\\u065F\\u0670]/g, "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي")
     .trim();
