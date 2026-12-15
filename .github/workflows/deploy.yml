@@ -45,3 +45,7 @@ jobs:
             npm-audit.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Enforce dependency security gate
+        run: |
+          node -e 'const v = require("./npm-audit.json").metadata.vulnerabilities; const blocking = v.moderate + v.high + v.critical; if (blocking > 0) { console.error("Dependency audit failed:", v); process.exit(1); }'
