@@ -29,7 +29,7 @@
 
 - React 18
 - TypeScript 5
-- Vite 5
+- Vite 8
 - Tailwind CSS 3.4
 - Lucide React
 
@@ -62,8 +62,8 @@ npm run preview   # معاينة مجلد dist محلياً
 يعمل GitHub Actions عند الدفع إلى `main` أو عند تشغيله يدوياً. ينفذ:
 
 1. تثبيت الاعتماديات.
-2. فحص TypeScript.
-3. إنشاء بناء Vite داخل `dist/`.
+2. فحص ثغرات الاعتماديات باستخدام `npm audit`.
+3. فحص TypeScript وإنشاء بناء Vite داخل `dist/`.
 4. رفع `dist/` كـ artifact للتحقق.
 
 النشر غير مفعّل حالياً. تفعيل GitHub Pages أو اختيار منصة استضافة وخدمة خلفية قرار تشغيلي مستقل يجب حسمه قبل إطلاق نسخة عامة.
