@@ -911,7 +911,7 @@ export default function App() {
                     <span id={`faq-question-${i}`} className="font-display text-lg font-black sm:text-xl">{f.q}</span>
                     <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition ${open ? "rotate-180 bg-[var(--amber)] text-[#1a1206]" : "bg-white/5"}`}><ChevronDown size={18} /></span>
                   </button>
-                  {open && <p id={`faq-answer-${i}`} role="region" aria-labelledby={`faq-question-${i}`} className="px-5 pb-6 leading-8 text-[var(--muted)] sm:px-6">{f.a}</p>}
+                  <p id={`faq-answer-${i}`} hidden={!open} role="region" aria-labelledby={`faq-question-${i}`} className="px-5 pb-6 leading-8 text-[var(--muted)] sm:px-6">{f.a}</p>
                 </div>
               );
             })}
