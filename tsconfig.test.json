@@ -11,6 +11,7 @@
   },
   "include": [
     "src/data/practice.ts",
-    "src/lib/support.ts"
+    "src/lib/support.ts",
+    "src/lib/recording.ts"
   ]
 }
