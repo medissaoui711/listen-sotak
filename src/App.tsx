@@ -847,35 +847,64 @@ export default function App() {
         </section>
 
         {/* PROGRAMS */}
-        <section id="programs" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <div className="mb-8 text-center">
+        <section id="programs" data-testid="pricing-section" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
             <p className="mb-2 text-sm font-bold text-[var(--amber)]">البرامج والأسعار</p>
-            <h2 className="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black leading-tight">اختر وتيرة تناسبك، وابدأ اليوم</h2>
-            <p className="mx-auto mt-3 max-w-xl leading-8 text-[var(--muted)]">كل برنامج يبني عادة، ويترك لك فيديوهات حقيقية تثبت تقدمك.</p>
+            <h2 className="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black leading-tight">قارن البرامج واختر مسارك</h2>
+            <p className="mx-auto mt-3 max-w-xl leading-8 text-[var(--muted)]">قارن المدة والمحتوى وما يتضمنه كل برنامج، ثم اختر الوتيرة التي تناسب هدفك.</p>
           </div>
           {selectedProgram && (
-            <p className="mx-auto mb-6 w-fit rounded-full border border-[var(--amber)]/40 bg-[var(--amber)]/10 px-4 py-2 text-sm font-bold text-[var(--amber-2)]">اخترت الآن: برنامج {selectedProgram} — أكمل خطوتك من الأسفل.</p>
+            <p role="status" data-testid="selected-program" className="mx-auto mb-6 w-fit rounded-full border border-[var(--amber)]/40 bg-[var(--amber)]/10 px-4 py-2 text-center text-sm font-bold leading-6 text-[var(--amber-2)]">اخترت برنامج {selectedProgram}. يمكنك متابعة استكشاف موضوعات التدريب أدناه.</p>
           )}
           <div className="grid items-stretch gap-4 lg:grid-cols-3">
             {programs.map((p, pi) => {
               const Icon = p.icon;
               const active = selectedProgram === p.name;
               return (
-                <article key={p.name} style={{ transitionDelay: `${pi * 120}ms` }} className={`reveal ${p.popular ? "reveal--spotlight" : ""} relative flex flex-col rounded-[28px] border p-6 sm:p-7 ${p.popular ? "border-[var(--amber)] bg-[#2b2115] shadow-[0_24px_60px_rgba(0,0,0,.28)] lg:-translate-y-2" : "border-[var(--line)] bg-[var(--surface)]"} ${active ? "ring-2 ring-[var(--amber)]/60" : ""}`}>
-                  {p.popular && <span className="absolute -top-3 right-6 rounded-full bg-[var(--amber)] px-3 py-1 text-xs font-black text-[#1a1206]">الأكثر طلبًا</span>}
-                  <div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--amber)]/15 text-[var(--amber)]"><Icon size={24} /></span><span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold text-[var(--muted)]">{p.days}</span></div>
-                  <h3 className="font-display mt-5 text-3xl font-black">{p.name}</h3>
-                  <p className="mt-2 leading-7 text-[var(--muted)]">{p.promise}</p>
-                  <p className="mt-5"><span className="font-display text-5xl font-black">{p.price}</span><span className="mr-2 text-sm text-[var(--muted)]">/ {p.days}</span></p>
-                  <ul className="mt-6 space-y-3 border-t border-[var(--line)] pt-6">
-                    {p.features.map((f) => <li key={f} className="flex gap-2 text-sm leading-6"><Check size={18} className="mt-0.5 shrink-0 text-[var(--amber)]" /> {f}</li>)}
-                  </ul>
-                  <button onClick={() => { setSelectedProgram(p.name); scrollTo("topics"); }} className={`mt-auto pt-2 ${p.popular ? "mt-7" : "mt-7"}`}>
-                    <span className={`block rounded-full py-3.5 text-center font-bold ${p.popular || active ? "bg-[var(--amber)] text-[#1a1206]" : "border border-[var(--line)] hover:border-[var(--amber)]"}`}>ابدأ الآن</span>
+                <article
+                  key={p.name}
+                  data-testid="pricing-plan"
+                  data-plan={p.name}
+                  style={{ transitionDelay: `${pi * 100}ms` }}
+                  className={`reveal relative flex min-w-0 flex-col rounded-[28px] border p-5 sm:p-7 ${p.popular ? "reveal--spotlight border-[var(--amber)] bg-[#2b2115] shadow-[0_24px_60px_rgba(0,0,0,.28)]" : "border-[var(--line)] bg-[var(--surface)]"} ${active ? "ring-2 ring-[var(--amber)]/60" : ""}`}
+                >
+                  {p.popular && <span className="mb-3 w-fit rounded-full bg-[var(--amber)] px-3 py-1 text-xs font-black text-[#1a1206]">خيار متوازن</span>}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--amber)]/15 text-[var(--amber)]"><Icon size={22} /></span>
+                    <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold text-[var(--muted)]">{p.days}</span>
+                  </div>
+                  <h3 className="font-display mt-4 text-2xl font-black sm:text-3xl">{p.name}</h3>
+                  <p className="mt-2 min-h-14 leading-7 text-[var(--muted)]">{p.promise}</p>
+                  <div className="mt-4 rounded-2xl border border-[var(--line)] bg-black/10 p-4">
+                    <p className="text-xs font-bold text-[var(--muted-2)]">السعر التعريفي</p>
+                    <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-display text-4xl font-black tabular-nums sm:text-5xl">{p.price}</span>
+                      <span className="text-sm text-[var(--muted)]">لـ {p.days}</span>
+                    </p>
+                  </div>
+                  <div className="mt-5">
+                    <p className="mb-3 text-xs font-bold text-[var(--muted-2)]">ماذا يتضمن البرنامج؟</p>
+                    <ul className="space-y-3 border-t border-[var(--line)] pt-4">
+                      {p.features.map((f) => <li key={f} className="flex min-w-0 gap-2 text-sm leading-7"><Check size={18} className="mt-1 shrink-0 text-[var(--amber)]" /> <span>{f}</span></li>)}
+                    </ul>
+                  </div>
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => { setSelectedProgram(p.name); scrollTo("topics"); }}
+                    className="mt-auto pt-7"
+                  >
+                    <span className={`block rounded-full px-4 py-3.5 text-center font-bold transition ${active || p.popular ? "bg-[var(--amber)] text-[#1a1206] hover:bg-[var(--amber-2)]" : "border border-[var(--line)] hover:border-[var(--amber)] hover:text-[var(--amber-2)]"}`}>
+                      {active ? "تم اختيار هذا البرنامج" : "استكشف البرنامج"}
+                    </span>
                   </button>
                 </article>
               );
             })}
+          </div>
+          <div className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 text-center sm:px-6">
+            <p className="text-sm font-bold leading-7">معلومة مهمة قبل الاختيار</p>
+            <p className="mt-1 text-sm leading-7 text-[var(--muted)]">الأسعار المعروضة بالدولار الأمريكي تعريفية فقط. لا تتوفر حالياً عملية شراء أو بوابة دفع أو اشتراك مفعّل داخل الموقع. اختيارك هنا يحدد البرنامج لاستكشاف موضوعاته فقط.</p>
           </div>
         </section>
 

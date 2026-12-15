@@ -93,3 +93,42 @@ test("layout has no horizontal document overflow at supported viewport widths", 
     ).toBeLessThanOrEqual(dimensions.viewport + 1);
   }
 });
+
+
+test("pricing comparison presents the current three programs and their exact prices", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByTestId("pricing-section");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("heading", { name: "قارن البرامج واختر مسارك" })).toBeVisible();
+
+  const plans = section.getByTestId("pricing-plan");
+  await expect(plans).toHaveCount(3);
+
+  const expected = [
+    { name: "انطلق", price: "$9", days: "7 أيام", features: ["موضوع سهل يوميًا", "إطار تدريب واحد", "فيديو واحد جاهز"] },
+    { name: "ثِق", price: "$15", days: "14 يومًا", features: ["مواضيع عمل وحياة", "تقييم الطلاقة والوضوح", "3 فيديوهات جاهزة"] },
+    { name: "تَصَدَّر", price: "$24", days: "30 يومًا", features: ["كل الأطر الأربعة", "10 فيديوهات جاهزة", "شهادة إتمام + ملف تقدّم"] },
+  ];
+
+  for (let index = 0; index < expected.length; index += 1) {
+    const plan = plans.nth(index);
+    await expect(plan).toHaveAttribute("data-plan", expected[index].name);
+    await expect(plan.getByText(expected[index].price, { exact: true })).toBeVisible();
+    await expect(plan.getByText(expected[index].days, { exact: true })).toBeVisible();
+    for (const feature of expected[index].features) {
+      await expect(plan.getByText(feature, { exact: true })).toBeVisible();
+    }
+  }
+
+  await expect(section.getByText(/الأسعار المعروضة بالدولار الأمريكي تعريفية فقط/)).toBeVisible();
+  await expect(section.getByText(/لا تتوفر حالياً عملية شراء أو بوابة دفع أو اشتراك مفعّل/)).toBeVisible();
+});
+
+test("pricing CTA selects a program without implying a purchase", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByTestId("pricing-section");
+  const trustPlan = section.locator('[data-testid="pricing-plan"][data-plan="ثِق"]');
+  await trustPlan.getByRole("button", { name: "استكشف البرنامج" }).click();
+  await expect(section.getByTestId("selected-program")).toContainText("اخترت برنامج ثِق");
+  await expect(trustPlan.getByRole("button", { name: "تم اختيار هذا البرنامج" })).toHaveAttribute("aria-pressed", "true");
+});
