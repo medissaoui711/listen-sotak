@@ -127,6 +127,8 @@ const infoPages: Record<Exclude<PageId, "support">, { title: string; intro: stri
 export default function App() {
   const [activeFramework, setActiveFramework] = useState("PREP");
   const [selectedTopic, setSelectedTopic] = useState(0);
+  const [topicSearch, setTopicSearch] = useState("");
+  const [topicFilter, setTopicFilter] = useState("");
   const [selectedProgram, setSelectedProgram] = useState("ثِق");
   const [openFaq, setOpenFaq] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(60);
@@ -215,6 +217,20 @@ export default function App() {
   const recordedUrlRef = useRef<string | null>(null);
 
   const framework = frameworks.find((f) => f.id === activeFramework)!;
+
+  const normalizeTopicText = (value: string) => value.toLocaleLowerCase("ar")
+    .replace(/[\\u064B-\\u065F\\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .trim();
+  const normalizedTopicSearch = normalizeTopicText(topicSearch);
+  const topicTags = Array.from(new Set(topics.map((topic) => topic.tag)));
+  const visibleTopics = topics.map((topic, index) => ({ topic, index })).filter(({ topic }) => {
+    const matchesSearch = !normalizedTopicSearch || normalizeTopicText(`${topic.text} ${topic.tag} ${topic.n}`).includes(normalizedTopicSearch);
+    const matchesTag = !topicFilter || topic.tag === topicFilter;
+    return matchesSearch && matchesTag;
+  });
+  const resetTopicDiscovery = () => { setTopicSearch(""); setTopicFilter(""); };
 
   useEffect(() => { trialElapsedRef.current = trialElapsed; }, [trialElapsed]);
 
@@ -883,18 +899,43 @@ export default function App() {
         <section id="topics" className="border-y border-[var(--line)] bg-[var(--bg-soft)]">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div><p className="mb-2 text-sm font-bold text-[var(--amber)]">جرّب موضوعًا</p><h2 className="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black leading-tight">{topics.length.toLocaleString("ar")} موضوعاً تدريبياً</h2></div>
-              <p className="max-w-sm text-sm leading-7 text-[var(--muted)]">اضغط على أي موضوع لتجربته في المؤقت بالأعلى، أو ابدأ به الآن.</p>
+              <div><p className="mb-2 text-sm font-bold text-[var(--amber)]">جرّب موضوعًا</p><h2 className="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black leading-tight">اكتشف موضوعك التدريبي</h2></div>
+              <p className="max-w-sm text-sm leading-7 text-[var(--muted)]">ابحث عمّا يشغلك أو صفِّ الموضوعات حسب المجال، ثم اختر موضوعك وابدأ التدريب.</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {topics.map((t, i) => (
-                <button key={t.n} onClick={() => { setSelectedTopic(i); resetTimer(); scrollTo("top"); }} style={{ transitionDelay: `${i * 90}ms` }} className={`reveal rounded-3xl border p-5 text-right ${selectedTopic === i ? "border-[var(--amber)] bg-[var(--amber)]/10" : "border-[var(--line)] bg-[var(--surface)] hover:border-[var(--amber)]/50"}`}>
-                  <span className="flex items-center justify-between"><span className="font-display text-sm font-black text-[var(--amber)]">{t.n}</span><span className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-[var(--muted)]">{t.tag}</span></span>
-                  <span className="mt-4 block min-h-[84px] text-[17px] font-bold leading-8 [overflow-wrap:anywhere]">{t.text}</span>
-                  <span className="mt-3 flex items-center gap-1 text-sm font-bold text-[var(--amber-2)]">جرّب هذا الموضوع <ArrowLeft size={16} /></span>
-                </button>
-              ))}
+            <div className="mb-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
+              <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(180px,240px)_auto] md:items-end">
+                <div>
+                  <label htmlFor="topic-search" className="mb-2 block text-sm font-bold text-[var(--cream)]">ابحث في الموضوعات</label>
+                  <input id="topic-search" type="search" value={topicSearch} onChange={(event) => setTopicSearch(event.target.value)} placeholder="مثال: الذكاء الاصطناعي، العمل، الثقة..." className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--cream)] outline-none placeholder:text-[var(--muted-2)] focus:border-[var(--amber)]" />
+                </div>
+                <div>
+                  <label htmlFor="topic-filter" className="mb-2 block text-sm font-bold text-[var(--cream)]">المجال</label>
+                  <select id="topic-filter" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value)} className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--cream)] outline-none focus:border-[var(--amber)]">
+                    <option value="">كل المجالات</option>
+                    {topicTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+                  </select>
+                </div>
+                <button id="topic-reset" type="button" onClick={resetTopicDiscovery} disabled={!topicSearch && !topicFilter} className="rounded-2xl border border-[var(--line)] px-5 py-3 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--amber)] hover:text-[var(--amber-2)] disabled:cursor-not-allowed disabled:opacity-40">إعادة الضبط</button>
+              </div>
+              <p id="topic-results-count" className="mt-4 text-sm font-bold text-[var(--muted)]" role="status" aria-live="polite">عرض {visibleTopics.length.toLocaleString("ar")} من {topics.length.toLocaleString("ar")} موضوعاً</p>
             </div>
+            {visibleTopics.length > 0 ? (
+              <div className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleTopics.map(({ topic: t, index: originalIndex }, i) => (
+                  <button key={t.n} data-topic-index={originalIndex} aria-pressed={selectedTopic === originalIndex} onClick={() => { setSelectedTopic(originalIndex); resetTimer(); scrollTo("top"); }} style={{ transitionDelay: `${i * 45}ms` }} className={`reveal flex h-full min-h-[210px] flex-col rounded-3xl border p-5 text-right transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--amber-2)] ${selectedTopic === originalIndex ? "border-[var(--amber)] bg-[var(--amber)]/10 ring-1 ring-[var(--amber)]/40" : "border-[var(--line)] bg-[var(--surface)] hover:border-[var(--amber)]/50"}`}>
+                    <span className="flex w-full items-center justify-between gap-3"><span className="font-display text-sm font-black text-[var(--amber)]">{t.n}</span><span className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-[var(--muted)]">{t.tag}</span></span>
+                    <span className="mt-4 block flex-1 text-[17px] font-bold leading-8 [overflow-wrap:anywhere]">{t.text}</span>
+                    <span className="mt-4 flex items-center gap-1 text-sm font-bold text-[var(--amber-2)]">جرّب هذا الموضوع <ArrowLeft size={16} /></span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-5 py-10 text-center" role="status">
+                <p className="font-display text-xl font-black">لم نعثر على موضوع مطابق</p>
+                <p className="mt-2 text-sm leading-7 text-[var(--muted)]">جرّب كلمة أخرى أو غيّر المجال المحدد.</p>
+                <button type="button" onClick={resetTopicDiscovery} className="mt-5 rounded-full bg-[var(--amber)] px-5 py-2.5 text-sm font-black text-[#1a1206] hover:bg-[var(--amber-2)]">عرض كل الموضوعات</button>
+              </div>
+            )}
           </div>
         </section>
 
