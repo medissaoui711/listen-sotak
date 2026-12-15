@@ -102,3 +102,11 @@ main:focus {
     transition: none;
   }
 }
+
+
+/* P0 mobile layout safeguards */
+@media (max-width: 639px) {
+  .trial-step--active { transform: translateX(-2px); }
+  [data-testid="trial-timer"] { min-width: 0; overflow: hidden; }
+  [data-testid="trial-timer"] > * { min-width: 0; }
+}

@@ -81,7 +81,7 @@ test("fill-in practice mode exposes its labelled input fields", async ({ page })
 
 test("layout has no horizontal document overflow at supported viewport widths", async ({ page }) => {
   await page.goto("/");
-  for (const width of [320, 375, 768, 1024]) {
+  for (const width of [320, 360, 375, 390, 430, 768, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
@@ -91,5 +91,30 @@ test("layout has no horizontal document overflow at supported viewport widths", 
       dimensions.document,
       `horizontal overflow at viewport width ${width}px`,
     ).toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+});
+
+
+test("practice timer stays readable and inside its card on narrow phones", async ({ page }) => {
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const timer = page.getByTestId("trial-timer");
+    const timerValue = page.getByTestId("trial-timer-value");
+    await timer.scrollIntoViewIfNeeded();
+    await expect(timer).toBeVisible();
+    await expect(timerValue).toBeVisible();
+    const measurements = await timer.evaluate((element) => {
+      const card = element.getBoundingClientRect();
+      const value = element.querySelector('[data-testid="trial-timer-value"]')!.getBoundingClientRect();
+      const ring = element.querySelector("svg")!.getBoundingClientRect();
+      return { cardLeft: card.left, cardRight: card.right, valueLeft: value.left, valueRight: value.right, ringLeft: ring.left, ringRight: ring.right, viewport: window.innerWidth };
+    });
+    expect(measurements.cardLeft).toBeGreaterThanOrEqual(-1);
+    expect(measurements.cardRight).toBeLessThanOrEqual(measurements.viewport + 1);
+    expect(measurements.valueLeft).toBeGreaterThanOrEqual(measurements.cardLeft);
+    expect(measurements.valueRight).toBeLessThanOrEqual(measurements.cardRight);
+    expect(measurements.ringLeft).toBeGreaterThanOrEqual(measurements.cardLeft);
+    expect(measurements.ringRight).toBeLessThanOrEqual(measurements.cardRight);
   }
 });

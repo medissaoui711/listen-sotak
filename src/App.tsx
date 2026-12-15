@@ -673,17 +673,17 @@ export default function App() {
                     <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{trialMode === "read" ? "اقرأ الجملة كما هي، بصوت مرتفع." : "أكمل الفراغين بكلماتك في الخطوتين 2 و3، ثم اقرأ جملتك."}</p>
                   </div>
 
-                  <div className="rounded-3xl border border-[var(--line)] bg-[var(--bg)] p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-sm font-bold"><Timer size={17} className="text-[var(--amber)]" /> مؤقت التجربة</span>
+                  <div data-testid="trial-timer" className="min-w-0 rounded-3xl border border-[var(--line)] bg-[var(--bg)] p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-bold"><Timer size={17} className="shrink-0 text-[var(--amber)]" /> مؤقت التجربة</span>
                       <span className="text-xs font-bold text-[var(--muted)]">الخطوة {trialActiveStep + 1} من 4</span>
                     </div>
-                    <div className="mt-4 flex items-center gap-4">
-                      <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" className="-rotate-90">
+                    <div className="trial-timer__clock mt-4 flex min-w-0 flex-col items-center justify-center gap-3 sm:flex-row sm:justify-start sm:gap-4">
+                      <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" className="shrink-0 -rotate-90">
                         <circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="7" />
                         <circle cx="38" cy="38" r="32" fill="none" stroke="var(--amber)" strokeWidth="7" strokeLinecap="round" className="trial-ring__progress" strokeDasharray={201.06} strokeDashoffset={201.06 * (1 - trialProgress / 100)} />
                       </svg>
-                      <p className="font-display text-[56px] font-black leading-none tabular-nums" aria-live="polite">{String(trialRemaining).padStart(2, "0")}<span className="text-xl text-[var(--muted)]"> ث متبقية</span></p>
+                      <p data-testid="trial-timer-value" className="font-display text-[clamp(2.5rem,13vw,3.5rem)] font-black leading-none tabular-nums text-center sm:text-right" aria-live="polite">{String(trialRemaining).padStart(2, "0")}<span className="mr-1 text-base font-bold text-[var(--muted)] sm:text-xl">ث متبقية</span></p>
                     </div>
                     <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[var(--amber)] transition-all duration-500" style={{ width: `${trialProgress}%` }} /></div>
                     <div className="mt-3 flex flex-wrap gap-2 text-center text-[11px] font-bold">
