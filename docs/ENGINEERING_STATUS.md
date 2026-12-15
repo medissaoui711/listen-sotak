@@ -19,7 +19,7 @@ Branch: `main`
 | Payments and subscriptions | Not implemented | Displayed plans are informational; no checkout or entitlement system |
 | Social links | Pending real destinations | Placeholder anchors have been made non-interactive |
 | Backend/API | Not implemented | No API service or database implementation is present in the repository |
-| Automated tests | 15 unit tests passing | Node built-in test runner covers practice catalogue, support validation, session invalidation, recorder-state decisions, audio chunk filtering and track cleanup; real-browser checks remain manual and pending |
+| Automated tests | 15 unit tests passing | Node built-in test runner covers practice catalogue, support validation and recording lifecycle helpers; browser and assistive-technology checks remain pending |
 | Deployment | Cloudflare target configured | CI conditionally deploys `dist/` to Cloudflare Workers Static Assets when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets exist; production deployment has not yet been verified |
 
 ## Technology and build
@@ -77,10 +77,18 @@ These are genuine architecture/product decisions, not implemented assumptions:
 4. **Social channels:** supply verified destination URLs before making social icons clickable.
 5. **Support address:** confirm that `support@sotak.app` is an active mailbox before public launch.
 
+## Accessibility implementation
+
+- Added a keyboard-visible skip link to the main content.
+- Added consistent `:focus-visible` outlines for interactive controls.
+- Information/support dialog now has an accessible labelled dialog name, initial focus, Tab/Shift+Tab focus containment, Escape close, background scroll lock, and focus restoration.
+- FAQ triggers now reference their answer regions using `aria-controls` and `aria-labelledby`.
+- These changes are source-level improvements; no screen-reader or assistive-technology audit is claimed.
+
 ## Next engineering work
 
 1. Execute the real-browser recording smoke checks in `docs/RECORDING_LIFECYCLE_TESTS.md` on supported HTTPS browsers; record browser/OS results before marking this area complete.
-2. Add accessible keyboard/focus behavior and verify the interface at mobile widths.
+2. Run keyboard-only and screen-reader checks for the dialog, timer, recording controls, FAQ and support form; verify the interface at mobile widths.
 3. Decide whether progress should remain browser-local or become account-backed.
 4. Design and implement backend/API, authentication, and payment only after the decisions above are approved.
 5. Configure the GitHub Actions secrets and validate a Cloudflare preview/production deployment before treating the site as live.

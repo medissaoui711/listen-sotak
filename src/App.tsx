@@ -142,6 +142,8 @@ export default function App() {
   const [trialDemo, setTrialDemo] = useState("PREP");
   const trialTimerRef = useRef<number | null>(null);
   const [activePage, setActivePage] = useState<PageId | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const pageTriggerRef = useRef<HTMLElement | null>(null);
   const [supportName, setSupportName] = useState("");
   const [supportEmail, setSupportEmail] = useState("");
   const [supportType, setSupportType] = useState("تقني");
@@ -408,13 +410,63 @@ export default function App() {
   const allChecked = checks.every(Boolean);
   const formatDuration = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
+  const openPage = (page: PageId) => {
+    pageTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSupportDone(false);
+    setSupportError(null);
+    setActivePage(page);
+  };
   const closePage = () => setActivePage(null);
 
   useEffect(() => {
     if (!activePage) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closePage(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    const dialog = dialogRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const getFocusableElements = () => Array.from(
+      dialog?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ) ?? []
+    ).filter((element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true");
+
+    const initialFocus = dialog?.querySelector<HTMLElement>("[data-dialog-initial-focus]") ?? getFocusableElements()[0];
+    initialFocus?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePage();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      pageTriggerRef.current?.focus();
+      pageTriggerRef.current = null;
+    };
   }, [activePage]);
 
   const submitSupport = (e: React.FormEvent) => {
@@ -438,6 +490,7 @@ export default function App() {
 
   return (
     <div data-safe-area-inset-root dir="rtl" lang="ar" style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)", minHeight: "100vh", background: "var(--bg)" }} className="overflow-x-clip text-[var(--cream)]">
+      <a href="#top" className="skip-link">تجاوز إلى المحتوى الرئيسي</a>
       {/* Header */}
       <header data-safe-area-sticky-top style={{ top: "var(--safe-area-inset-top)" }} className="sticky z-40 border-b border-[var(--line)] bg-[#161310]/90 backdrop-blur-md">
         <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 sm:px-6">
@@ -459,7 +512,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top">
+      <main id="top" tabIndex={-1}>
         {/* HERO */}
         <section>
           <div className="mx-auto w-full max-w-[760px] px-4 pb-14 pt-10 text-center sm:px-6 sm:pt-14">
@@ -854,11 +907,11 @@ export default function App() {
               const open = openFaq === i;
               return (
                 <div key={f.q} className="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
-                  <button onClick={() => setOpenFaq(open ? -1 : i)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 px-5 py-5 text-right sm:px-6">
-                    <span className="font-display text-lg font-black sm:text-xl">{f.q}</span>
+                  <button onClick={() => setOpenFaq(open ? -1 : i)} aria-expanded={open} aria-controls={`faq-answer-${i}`} className="flex w-full items-center justify-between gap-4 px-5 py-5 text-right sm:px-6">
+                    <span id={`faq-question-${i}`} className="font-display text-lg font-black sm:text-xl">{f.q}</span>
                     <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition ${open ? "rotate-180 bg-[var(--amber)] text-[#1a1206]" : "bg-white/5"}`}><ChevronDown size={18} /></span>
                   </button>
-                  {open && <p className="px-5 pb-6 leading-8 text-[var(--muted)] sm:px-6">{f.a}</p>}
+                  {open && <p id={`faq-answer-${i}`} role="region" aria-labelledby={`faq-question-${i}`} className="px-5 pb-6 leading-8 text-[var(--muted)] sm:px-6">{f.a}</p>}
                 </div>
               );
             })}
@@ -899,7 +952,7 @@ export default function App() {
         <nav aria-label="صفحات معلوماتية" className="border-t border-[var(--line)]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-5 sm:px-6">
             {([["privacy", "سياسة الخصوصية"], ["terms", "سياسة الاستخدام"], ["cookies", "سياسة الكوكيز"], ["about", "من نحن"], ["support", "الدعم والتواصل"]] as [PageId, string][]).map(([id, label]) => (
-              <button key={id} type="button" onClick={() => { setSupportDone(false); setSupportError(null); setActivePage(id); }} className="text-sm font-bold text-[var(--muted)] underline decoration-[var(--amber)]/50 underline-offset-4 transition hover:text-[var(--amber-2)]">{label}</button>
+              <button key={id} type="button" onClick={() => openPage(id)} className="text-sm font-bold text-[var(--muted)] underline decoration-[var(--amber)]/50 underline-offset-4 transition hover:text-[var(--amber-2)]">{label}</button>
             ))}
           </div>
         </nav>
@@ -907,18 +960,18 @@ export default function App() {
       <button onClick={() => scrollTo("top")} aria-label="العودة للأعلى" className="fixed bottom-5 left-5 z-40 grid h-11 w-11 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] shadow-xl hover:border-[var(--amber)]"><ArrowDown className="rotate-180" size={18} /></button>
 
       {activePage && (
-        <div role="dialog" aria-modal="true" aria-label={activePage === "support" ? "الدعم والتواصل" : infoPages[activePage as Exclude<PageId, "support">].title} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)] pt-[max(1rem,var(--safe-area-inset-top))]">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="page-dialog-title" tabIndex={-1} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)] pt-[max(1rem,var(--safe-area-inset-top))]">
           <div className="min-h-full flex items-start justify-center px-4 pb-16 sm:px-6">
             <div className="w-full max-w-3xl">
               <div data-safe-area-sticky-top style={{ top: "var(--safe-area-inset-top)" }} className="sticky top-[var(--safe-area-inset-top)] z-10 -mx-4 mb-6 flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--bg)]/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
-                <button type="button" onClick={closePage} className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold hover:border-[var(--amber)]"><ArrowRight size={17} /> عودة</button>
+                <button type="button" data-dialog-initial-focus onClick={closePage} className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold hover:border-[var(--amber)]"><ArrowRight size={17} /> عودة</button>
                 <span className="flex items-center gap-2 text-sm font-bold text-[var(--muted)]"><span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--amber)] text-[#1a1206]"><Mic size={16} /></span> صَوْتَك</span>
                 <button type="button" onClick={closePage} aria-label="إغلاق" className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--amber)] hover:bg-[var(--amber)] hover:text-[#1a1206]"><X size={19} /></button>
               </div>
 
               {activePage !== "support" ? (
                 <article>
-                  <h2 className="font-display text-[clamp(2rem,7vw,3.2rem)] font-black leading-tight [overflow-wrap:anywhere]">{infoPages[activePage as Exclude<PageId, "support">].title}</h2>
+                  <h2 id="page-dialog-title" className="font-display text-[clamp(2rem,7vw,3.2rem)] font-black leading-tight [overflow-wrap:anywhere]">{infoPages[activePage as Exclude<PageId, "support">].title}</h2>
                   <p className="mt-4 text-[17px] leading-9 text-[var(--muted)] [overflow-wrap:anywhere]">{infoPages[activePage as Exclude<PageId, "support">].intro}</p>
                   <div className="mt-8 space-y-6">
                     {infoPages[activePage as Exclude<PageId, "support">].sections.map((s) => (
@@ -933,7 +986,7 @@ export default function App() {
                 </article>
               ) : (
                 <article>
-                  <h2 className="font-display text-[clamp(2rem,7vw,3.2rem)] font-black leading-tight">الدعم والتواصل</h2>
+                  <h2 id="page-dialog-title" className="font-display text-[clamp(2rem,7vw,3.2rem)] font-black leading-tight">الدعم والتواصل</h2>
                   <p className="mt-4 text-[17px] leading-9 text-[var(--muted)]">نحن هنا لمساعدتك. اختر الموضوع الأقرب، أرسل رسالتك، وسنرد عليك خلال 24 ساعة.</p>
                   <p className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm font-bold"><Mail size={17} className="text-[var(--amber)]" /> البريد المباشر: <a href="mailto:support@sotak.app" className="text-[var(--amber-2)] underline underline-offset-4" dir="ltr">support@sotak.app</a></p>
 
