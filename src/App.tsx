@@ -128,7 +128,7 @@ export default function App() {
   const [activeFramework, setActiveFramework] = useState("PREP");
   const [selectedTopic, setSelectedTopic] = useState(0);
   const [topicSearch, setTopicSearch] = useState("");
-  const [topicFilter, setTopicFilter] = useState("");
+  const [topicFilter, setTopicFilter] = useState("رأي");
   const [selectedProgram, setSelectedProgram] = useState("ثِق");
   const [openFaq, setOpenFaq] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(60);
@@ -230,7 +230,7 @@ export default function App() {
     const matchesTag = !topicFilter || topic.tag === topicFilter;
     return matchesSearch && matchesTag;
   });
-  const resetTopicDiscovery = () => { setTopicSearch(""); setTopicFilter(""); };
+  const resetTopicDiscovery = () => { setTopicSearch(""); setTopicFilter("رأي"); };
 
   useEffect(() => { trialElapsedRef.current = trialElapsed; }, [trialElapsed]);
 
@@ -911,6 +911,7 @@ export default function App() {
                 <div>
                   <label htmlFor="topic-filter" className="mb-2 block text-sm font-bold text-[var(--cream)]">المجال</label>
                   <select id="topic-filter" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value)} className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--cream)] outline-none focus:border-[var(--amber)]">
+                    <option value="رأي">رأي</option>
                     <option value="">كل المجالات</option>
                     {topicTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
                   </select>
