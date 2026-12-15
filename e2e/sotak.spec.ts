@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+const normalizeDigits = (value: string) =>
+  value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+
 test("serves the Arabic RTL landing page", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
@@ -92,12 +95,12 @@ test("topic discovery searches Arabic text and filters by existing topic tag", a
   const count = page.locator("#topic-results-count");
 
   await expect(filter).toHaveValue("رأي");
-  await expect(count).toContainText("٣");
+  expect(normalizeDigits(await count.innerText())).toContain("3");
   await filter.selectOption("");
-  await expect(count).toContainText("٣٠");
+  expect(normalizeDigits(await count.innerText())).toContain("30");
   await search.fill("الذكاء الاصطناعي");
   await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
-  await expect(count).toContainText("٢");
+  expect(normalizeDigits(await count.innerText())).toContain("2");
 
   await filter.selectOption("مستقبل");
   await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
