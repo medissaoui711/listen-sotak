@@ -11,7 +11,7 @@ Branch: `main`
 | Language and layout | Implemented | Arabic-first interface with RTL layout |
 | Practice topics | Implemented | 30 selectable prompts in `src/App.tsx` |
 | Speaking frameworks | Present | PREP, STAR, PPF and MECE content in the interface |
-| Recording | Browser-local | Uses MediaRecorder and local playback/download; no recording upload flow is implemented |
+| Recording | Browser-local with lifecycle guards | Invalidates stale asynchronous microphone permission requests; stops acquired tracks on clear/unmount; revokes the current audio object URL; ignores stale recorder callbacks and empty chunks |
 | Self-assessment | Present | Checklist-based self-review; not automated speech or fluency scoring |
 | Support contact | Email handoff | Opens the user's email application for `support@sotak.app`; the site does not send or store the message itself |
 | Accounts and profiles | Not implemented | No authentication or user database in this repository |
@@ -19,7 +19,7 @@ Branch: `main`
 | Payments and subscriptions | Not implemented | Displayed plans are informational; no checkout or entitlement system |
 | Social links | Pending real destinations | Placeholder anchors have been made non-interactive |
 | Backend/API | Not implemented | No API service or database implementation is present in the repository |
-| Automated tests | Initial unit tests implemented | Node built-in test runner covers practice catalogue integrity, slider index wrapping, support validation and mailto encoding; no browser/E2E suite yet |
+| Automated tests | 15 unit tests passing | Node built-in test runner covers practice catalogue, support validation, session invalidation, recorder-state decisions, audio chunk filtering and track cleanup; real-browser checks remain manual and pending |
 | Deployment | Cloudflare target configured | CI conditionally deploys `dist/` to Cloudflare Workers Static Assets when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets exist; production deployment has not yet been verified |
 
 ## Technology and build
@@ -57,7 +57,7 @@ On pushes to `main` and manual workflow dispatch, CI:
 6. Fails the workflow if npm reports moderate, high, or critical dependency vulnerabilities.
 7. On `main`, deploys `dist/` to Cloudflare Workers when both required GitHub secrets are configured; otherwise it skips deployment.
 
-Verified GitHub Actions run `49629013837` for commit `8cadf4688a1c7d141d20be6f746afa45b575586c` completed successfully: 10/10 unit tests passed, TypeScript passed, Vite production build passed, artifact upload passed, and the moderate/high/critical dependency gate passed. The Cloudflare deploy step ran but skipped because `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are not configured in repository Actions secrets; therefore no live deployment is claimed.
+Verified GitHub Actions run `49630456505` for commit `8553afb902844ba79c1fe05ea69f6812f5981a93` completed successfully: 15/15 unit tests passed, TypeScript passed, Vite production build passed, artifact upload passed, and the moderate/high/critical dependency gate passed. The Cloudflare deploy step ran but skipped because `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are not configured in repository Actions secrets; therefore no live deployment is claimed.
 
 ## Security and privacy notes
 
@@ -79,9 +79,8 @@ These are genuine architecture/product decisions, not implemented assumptions:
 
 ## Next engineering work
 
-1. Extract the topic catalogue and practice rules from the page component into typed modules.
-2. Add unit and browser-level tests for topic selection, recording lifecycle, timer cleanup, and mailto form validation.
-3. Add accessible keyboard/focus behavior and verify the interface at mobile widths.
-4. Decide whether progress should remain browser-local or become account-backed.
-5. Design and implement backend/API, authentication, and payment only after the decisions above are approved.
-6. Configure the GitHub Actions secrets and validate a Cloudflare preview/production deployment before treating the site as live.
+1. Execute the real-browser recording smoke checks in `docs/RECORDING_LIFECYCLE_TESTS.md` on supported HTTPS browsers; record browser/OS results before marking this area complete.
+2. Add accessible keyboard/focus behavior and verify the interface at mobile widths.
+3. Decide whether progress should remain browser-local or become account-backed.
+4. Design and implement backend/API, authentication, and payment only after the decisions above are approved.
+5. Configure the GitHub Actions secrets and validate a Cloudflare preview/production deployment before treating the site as live.
