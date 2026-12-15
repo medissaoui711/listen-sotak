@@ -1,3 +1,4 @@
+import React from 'react'
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Award, BadgeCheck, Brain, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Download, Flame, Mail, Mic, Pause, Play, RotateCcw, Send, Sparkles, Square, Target, Timer, Trophy, X } from "lucide-react";
 
