@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#161310;
+  --bg-soft:#1e1a16;
+  --surface:#241f1a;
+  --surface-2:#2d2721;
+  --line:rgba(255,235,196,.14);
+  --amber:#f2b63c;
+  --amber-2:#ffcf62;
+  --amber-deep:#d98e12;
+  --cream:#fff8e9;
+  --muted:#cdbfaf;
+  --muted-2:#9b8f7d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif}
+.font-display{font-family:'Cairo','IBM Plex Sans Arabic',system-ui,sans-serif}
+::selection{background:var(--amber);color:#1a1206}
+a{color:inherit}
+button{font-family:inherit}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
+
+/* --- 1. Hero voice wave (CSS bars) --- */
+.voice-wave{display:flex;align-items:center;gap:4px;height:34px}
+.voice-wave__bar{width:4px;border-radius:999px;background:linear-gradient(to top,var(--amber-deep),var(--amber-2));transform-origin:center;animation:voice-wave 1.15s ease-in-out infinite;will-change:transform}
+@keyframes voice-wave{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}
+.voice-wave--boost .voice-wave__bar{animation-duration:.42s}
+.voice-wave--boost{filter:drop-shadow(0 0 10px rgba(242,182,60,.55))}
+.voice-wave--mini{height:20px;gap:3px}
+.voice-wave--mini .voice-wave__bar{width:3px;animation-duration:.7s}
+
+/* --- 2. Typewriter --- */
+.type-cycle{display:inline-block;animation:type-cycle-in .45s ease both;will-change:opacity,transform}
+@keyframes type-cycle-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.type-cursor{display:inline-block;width:3px;height:1em;margin-inline-start:4px;background:var(--amber);vertical-align:-0.12em;animation:cursor-blink 1s step-end infinite}
+@keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* --- 3. First Victory steps --- */
+.trial-step{transition:transform .45s ease,opacity .45s ease,box-shadow .45s ease,border-color .45s ease}
+.trial-step--active{transform:translateX(-6px);box-shadow:0 0 0 2px rgba(242,182,60,.45),0 14px 34px rgba(242,182,60,.18)}
+.trial-step--past{opacity:.55}
+.trial-ring__progress{transition:stroke-dashoffset .5s linear}
+
+/* --- 4. Scroll reveal --- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.is-visible{opacity:1;transform:translateY(0)}
+.reveal--spotlight.is-visible{animation:spotlight-nudge 1.1s ease .35s 1}
+@keyframes spotlight-nudge{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-3px) rotate(-.5deg)}50%{transform:translateY(0) rotate(.5deg)}75%{transform:translateY(-2px) rotate(0deg)}}
+
+/* --- 5. CTA pulse (soft gold glow) --- */
+.cta-pulse{animation:cta-pulse 2.8s ease-in-out infinite;will-change:box-shadow}
+@keyframes cta-pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,182,60,.38)}50%{box-shadow:0 0 0 9px rgba(242,182,60,0)}}
+
+/* --- 6. Topic slider --- */
+.topic-slide{animation:topic-slide-in .45s ease both;will-change:opacity,transform}
+@keyframes topic-slide-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* --- Reduced motion: disable all added animations --- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;transition-duration:.01ms !important}
+  .reveal{opacity:1 !important;transform:none !important}
+  .trial-step--active{transform:none !important}
+  .voice-wave__bar{transform:scaleY(.55)}
+  .type-cursor{display:none}
+}
