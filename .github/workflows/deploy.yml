@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit dependencies
+        run: npm audit --json > npm-audit.json || true
+
       - name: Validate and build
         run: npm run build
 
@@ -39,5 +42,6 @@ jobs:
           path: |
             dist/
             package-lock.json
+            npm-audit.json
           if-no-files-found: error
           retention-days: 7
