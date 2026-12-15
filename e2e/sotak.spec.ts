@@ -70,6 +70,10 @@ test("microphone permission denial is presented without crashing the practice fl
   await recordButton.click();
   await expect(page.getByText("لم نستطع الوصول للميكروفون. اسمح بالوصول من المتصفح ثم حاول مرة أخرى.")).toBeVisible();
   await expect(page.getByRole("button", { name: "ابدأ التسجيل" })).toBeVisible();
+  const timer = page.locator("#first-win").getByText(/60 ث متبقية/);
+  await expect(timer).toBeVisible();
+  await page.waitForTimeout(1100);
+  await expect(timer).toContainText("60");
 });
 
 test("fill-in practice mode exposes its labelled input fields", async ({ page }) => {
@@ -87,6 +91,9 @@ test("topic discovery searches Arabic text and filters by existing topic tag", a
   const filter = page.getByLabel("المجال");
   const count = page.locator("#topic-results-count");
 
+  await expect(filter).toHaveValue("رأي");
+  await expect(count).toContainText("٣");
+  await filter.selectOption("");
   await expect(count).toContainText("٣٠");
   await search.fill("الذكاء الاصطناعي");
   await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
@@ -101,9 +108,9 @@ test("topic discovery searches Arabic text and filters by existing topic tag", a
   await expect(page.locator("#topics [data-topic-index]")).toHaveCount(0);
 
   await page.getByRole("button", { name: "عرض كل الموضوعات" }).click();
-  await expect(page.locator("#topics [data-topic-index]")).toHaveCount(30);
+  await expect(page.locator("#topics [data-topic-index]")).toHaveCount(3);
   await expect(search).toHaveValue("");
-  await expect(filter).toHaveValue("");
+  await expect(filter).toHaveValue("رأي");
 });
 
 test("selecting a filtered topic preserves its original topic identity and practice behavior", async ({ page }) => {

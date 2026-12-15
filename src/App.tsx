@@ -286,7 +286,25 @@ export default function App() {
   const trialProgress = (trialElapsed / 60) * 100;
   const trialActiveStep = trialFinished ? 3 : Math.min(Math.floor(trialElapsed / 15), 3);
   const trialRemaining = 60 - trialElapsed;
-  const resetTrial = () => { setTrialRunning(false); setTrialFinished(false); setTrialElapsed(0); };
+  const resetTrial = () => {
+    setTrialRunning(false);
+    setTrialFinished(false);
+    setTrialElapsed(0);
+    trialElapsedRef.current = 0;
+    recordingSessionRef.current.invalidate();
+    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) {
+      try { recorderRef.current.stop(); } catch { /* already stopped */ }
+    }
+    recorderRef.current = null;
+    chunksRef.current = [];
+    stopStream();
+    if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
+    recordedUrlRef.current = null;
+    setRecordedUrl(null);
+    setRecordedDuration(0);
+    setIsRecording(false);
+    setChecks([false, false, false]);
+  };
   const clearTrialAnswers = () => { setTrialReason(""); setTrialExample(""); resetTrial(); };
   const trialFrameworks = [
     { id: "PREP", desc: "ابدأ برأيك، وادعمه، ثم اختم به — أسرع طريق لكلام واضح." },
@@ -303,10 +321,10 @@ export default function App() {
 
   const startRecording = async () => {
     setMicError(null);
-    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) return;
+    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) return true;
     if (!navigator.mediaDevices?.getUserMedia) {
       setMicError("لم نستطع الوصول للميكروفون. اسمح بالوصول من المتصفح ثم حاول مرة أخرى.");
-      return;
+      return false;
     }
 
     const sessionToken = recordingSessionRef.current.begin();
@@ -316,7 +334,7 @@ export default function App() {
       acquiredStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!recordingSessionRef.current.isCurrent(sessionToken)) {
         stopTracks(acquiredStream.getTracks());
-        return;
+        return false;
       }
 
       const sessionStream = acquiredStream;
@@ -350,6 +368,7 @@ export default function App() {
 
       recorder.start(250);
       setIsRecording(true);
+      return true;
     } catch {
       if (acquiredStream) {
         stopTracks(acquiredStream.getTracks());
@@ -359,6 +378,7 @@ export default function App() {
         setMicError("لم نستطع الوصول للميكروفون. اسمح بالوصول من المتصفح ثم حاول مرة أخرى.");
         setIsRecording(false);
       }
+      return false;
     }
   };
 
@@ -373,21 +393,25 @@ export default function App() {
   };
 
   const startSession = async () => {
-    if (trialFinished) {
-      resetTrial();
-      setTrialElapsed(0);
-      trialElapsedRef.current = 0;
-    }
+    if (trialFinished || trialElapsed > 0 || recordedUrl) resetTrial();
+    setMicError(null);
+    const started = await startRecording();
+    if (!started) return;
     setTrialFinished(false);
     setTrialRunning(true);
-    await startRecording();
   };
 
   const toggleTrialTimer = async () => {
     if (trialRunning) {
-      setTrialRunning(false);
       if (recorderRef.current && recorderRef.current.state === "recording") {
-        try { recorderRef.current.pause(); } catch { /* ignore */ }
+        try {
+          recorderRef.current.pause();
+          setTrialRunning(false);
+        } catch {
+          setMicError("تعذر إيقاف التسجيل مؤقتًا. أعد التسجيل للمحاولة من جديد.");
+        }
+      } else {
+        setTrialRunning(false);
       }
       return;
     }
@@ -396,11 +420,16 @@ export default function App() {
       return;
     }
     if (trialElapsed > 0) {
-      setTrialRunning(true);
       if (recorderRef.current && recorderRef.current.state === "paused") {
-        try { recorderRef.current.resume(); } catch { /* ignore */ }
-      } else if (!isRecording && !recordedUrl) {
-        await startRecording();
+        try {
+          recorderRef.current.resume();
+          setTrialRunning(true);
+          setMicError(null);
+        } catch {
+          setMicError("تعذر استئناف التسجيل. أعد التسجيل للمحاولة من جديد.");
+        }
+      } else {
+        setMicError("توقف التسجيل الحالي. أعد التسجيل لبدء دقيقة جديدة.");
       }
       return;
     }
@@ -408,19 +437,8 @@ export default function App() {
   };
 
   const clearRecording = () => {
-    recordingSessionRef.current.invalidate();
-    if (recorderRef.current && isRecorderActive(recorderRef.current.state)) {
-      try { recorderRef.current.stop(); } catch { /* ignore */ }
-    }
-    stopStream();
-    if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
-    recordedUrlRef.current = null;
-    setRecordedUrl(null);
-    setRecordedDuration(0);
-    setChecks([false, false, false]);
-    setMicError(null);
-    setIsRecording(false);
     resetTrial();
+    setMicError(null);
   };
 
   const allChecked = checks.every(Boolean);
