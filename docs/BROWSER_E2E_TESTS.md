@@ -32,7 +32,7 @@ The Playwright runner is pinned in the CI install command so the project lockfil
 
 ## CI execution
 
-The `Chromium browser checks` job in `.github/workflows/deploy.yml` runs after the normal build/unit-test job. It installs Chromium, builds the production bundle, and runs all Playwright tests against the Vite production preview.
+The `Chromium browser checks` job in `.github/workflows/deploy.yml` runs after the normal build/unit-test job on `ubuntu-24.04` (Playwright 1.56.1 does not support the Ubuntu 26.04 runner image used by `ubuntu-latest` at the time this was configured). It installs Chromium, builds the production bundle, and runs all Playwright tests against the Vite production preview.
 
 ## Boundaries and outstanding manual checks
 
