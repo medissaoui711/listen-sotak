@@ -8,8 +8,8 @@ Branch: `main`
 | Area | Current state | Evidence / notes |
 |---|---|---|
 | Frontend | Implemented prototype | React 18, TypeScript, Vite 8, Tailwind CSS 3 |
-| Language and layout | Implemented | Arabic-first interface with RTL layout |
-| Practice topics | Implemented | 30 selectable prompts in `src/App.tsx` |
+| Language and layout | Implemented | Arabic-first interface with RTL layout; skip-to-main keyboard link and visible focus indicators added |
+| Practice topics | Implemented | 30 selectable prompts in `src/data/practice.ts` |
 | Speaking frameworks | Present | PREP, STAR, PPF and MECE content in the interface |
 | Recording | Browser-local with lifecycle guards | Invalidates stale asynchronous microphone permission requests; stops acquired tracks on clear/unmount; revokes the current audio object URL; ignores stale recorder callbacks and empty chunks |
 | Self-assessment | Present | Checklist-based self-review; not automated speech or fluency scoring |
@@ -57,7 +57,7 @@ On pushes to `main` and manual workflow dispatch, CI:
 6. Fails the workflow if npm reports moderate, high, or critical dependency vulnerabilities.
 7. On `main`, deploys `dist/` to Cloudflare Workers when both required GitHub secrets are configured; otherwise it skips deployment.
 
-Verified GitHub Actions run `49630456505` for commit `8553afb902844ba79c1fe05ea69f6812f5981a93` completed successfully: 15/15 unit tests passed, TypeScript passed, Vite production build passed, artifact upload passed, and the moderate/high/critical dependency gate passed. The Cloudflare deploy step ran but skipped because `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are not configured in repository Actions secrets; therefore no live deployment is claimed.
+Verified GitHub Actions run `49631573988` for commit `05cff3ed58a3856a9865bcfd1f607fb947fa2e35` completed successfully: 15/15 unit tests passed, TypeScript passed, Vite production build passed, artifact upload passed, and the moderate/high/critical dependency gate passed. The Cloudflare deploy step ran but skipped because `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are not configured in repository Actions secrets; therefore no live deployment is claimed.
 
 ## Security and privacy notes
 
@@ -83,7 +83,7 @@ These are genuine architecture/product decisions, not implemented assumptions:
 - Added consistent `:focus-visible` outlines for interactive controls.
 - Information/support dialog now has an accessible labelled dialog name, initial focus, Tab/Shift+Tab focus containment, Escape close, background scroll lock, and focus restoration.
 - FAQ triggers now reference their answer regions using `aria-controls` and `aria-labelledby`.
-- These changes are source-level improvements; no screen-reader or assistive-technology audit is claimed.
+- These changes passed TypeScript and production-build CI; no screen-reader or assistive-technology audit is claimed.
 
 ## Next engineering work
 
