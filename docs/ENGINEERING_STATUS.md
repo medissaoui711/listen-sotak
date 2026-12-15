@@ -19,7 +19,7 @@ Branch: `main`
 | Payments and subscriptions | Not implemented | Displayed plans are informational; no checkout or entitlement system |
 | Social links | Pending real destinations | Placeholder anchors have been made non-interactive |
 | Backend/API | Not implemented | No API service or database implementation is present in the repository |
-| Automated tests | 15 unit tests passing | Node built-in test runner covers practice catalogue, support validation and recording lifecycle helpers; browser and assistive-technology checks remain pending |
+| Automated tests | 15 unit tests; 7 Chromium E2E checks added | Node built-in test runner covers practice catalogue, support validation and recording lifecycle helpers. Playwright coverage is now part of CI; latest browser-run result must be checked before claiming it passes |
 | Deployment | Cloudflare target configured | CI conditionally deploys `dist/` to Cloudflare Workers Static Assets when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets exist; production deployment has not yet been verified |
 
 ## Technology and build
@@ -77,7 +77,7 @@ These are genuine architecture/product decisions, not implemented assumptions:
 4. **Social channels:** supply verified destination URLs before making social icons clickable.
 5. **Support address:** confirm that `support@sotak.app` is an active mailbox before public launch.
 
-## Accessibility implementation
+## Browser end-to-end implementation\n\n- Added `playwright.config.ts` and seven Chromium checks in `e2e/sotak.spec.ts`.\n- Added `docs/BROWSER_E2E_TESTS.md` with local/CI execution instructions and explicit coverage boundaries.\n- The microphone-permission test uses a mocked denial; no physical microphone or recording hardware test is claimed.\n- Browser test execution is pending the CI run for commit `ed34439c8e47aa1300e060b67edc2fcb55e3f93c`.\n\n## Accessibility implementation
 
 - Added a keyboard-visible skip link to the main content.
 - Added consistent `:focus-visible` outlines for interactive controls.
