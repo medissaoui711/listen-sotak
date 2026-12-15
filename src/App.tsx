@@ -32,10 +32,10 @@ function SocialRow() {
   return (
     <div className="flex items-center justify-center gap-2">
       {links.map(({ label, Icon }) => (
-        <a key={label} href="#" aria-label={label} title={label} className="grid h-11 w-11 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--cream)] transition hover:border-[var(--amber)] hover:bg-[var(--amber)] hover:text-[#1a1206]">
+        <span key={label} role="img" aria-label={label} title={`${label} — الرابط غير مفعّل حالياً`} aria-disabled="true" className="grid h-11 w-11 cursor-not-allowed place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted-2)] opacity-60">
           <Icon />
-          <span className="sr-only">{label}</span>
-        </a>
+          <span className="sr-only">{label} — الرابط غير مفعّل حالياً</span>
+        </span>
       ))}
     </div>
   );
@@ -132,6 +132,30 @@ const topics = [
   { n: "04", text: "هل الذكاء الاصطناعي سيأخذ وظائفنا؟", tag: "مستقبل" },
   { n: "05", text: "هل الفشل ضروري للنجاح؟", tag: "تجربة" },
   { n: "06", text: "لو كان أمامك دقيقة لتقنع شركة بتوظيفك، ماذا ستقول؟", tag: "مقابلة" },
+  { n: "07", text: "ما العادة الصغيرة التي أحدثت فرقاً كبيراً في حياتك؟", tag: "تجربة" },
+  { n: "08", text: "هل الانضباط أهم من الحافز لتحقيق الأهداف؟", tag: "رأي" },
+  { n: "09", text: "كيف تتعامل مع النقد عندما لا تتفق معه؟", tag: "مهارات" },
+  { n: "10", text: "ما المهارة التي ينبغي أن يتعلمها الجميع اليوم؟", tag: "تعليم" },
+  { n: "11", text: "هل العمل عن بُعد يجعلنا أكثر إنتاجية؟", tag: "مقارنة" },
+  { n: "12", text: "احكِ عن قرار صعب اتخذته وما الذي تعلمته منه.", tag: "قصة" },
+  { n: "13", text: "كيف تشرح فكرة معقدة لشخص لا يعرف عنها شيئاً؟", tag: "تواصل" },
+  { n: "14", text: "ما الذي يجعل الفريق ناجحاً حتى مع اختلاف أفراده؟", tag: "عمل" },
+  { n: "15", text: "هل ينبغي أن تكون وسائل التواصل جزءاً من حياتنا المهنية؟", tag: "رأي" },
+  { n: "16", text: "ما الكتاب أو المحتوى الذي غيّر طريقة تفكيرك؟", tag: "ثقافة" },
+  { n: "17", text: "كيف تنظم وقتك عندما تتعدد المهام؟", tag: "إنتاجية" },
+  { n: "18", text: "ما الفرق بين الثقة بالنفس والغرور؟", tag: "تواصل" },
+  { n: "19", text: "هل المال هو المقياس الأهم للنجاح؟", tag: "نقاش" },
+  { n: "20", text: "صف مشروعاً تتمنى أن تبدأه ولماذا؟", tag: "طموح" },
+  { n: "21", text: "كيف تتصرف عندما تفشل خطتك في اللحظة الأخيرة؟", tag: "مواقف" },
+  { n: "22", text: "ما الذي يجعل العرض التقديمي مقنعاً وسهل التذكر؟", tag: "عروض" },
+  { n: "23", text: "هل يجب أن يغيّر الإنسان رأيه عندما تظهر أدلة جديدة؟", tag: "تفكير" },
+  { n: "24", text: "ما نصيحة مهنية كنت تتمنى سماعها في بداية مسيرتك؟", tag: "مهنة" },
+  { n: "25", text: "كيف تختار بين فرصة آمنة وفرصة تحمل مخاطرة محسوبة؟", tag: "قرارات" },
+  { n: "26", text: "ما دور الاستماع الجيد في بناء العلاقات؟", tag: "تواصل" },
+  { n: "27", text: "لو امتلكت ساعة إضافية كل يوم، كيف ستستخدمها؟", tag: "خيال" },
+  { n: "28", text: "ما التغيير الذي تتمنى رؤيته في مجتمعك؟", tag: "مجتمع" },
+  { n: "29", text: "كيف تحافظ على التعلم في عالم تتغير فيه المهارات بسرعة؟", tag: "تعلم" },
+  { n: "30", text: "قدّم نفسك في دقيقة واحدة بطريقة لا تُنسى.", tag: "تحدي" },
 ];
 
 const sliderTopics = [
@@ -454,17 +478,6 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [activePage]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("actions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "records.list", args: { collection: "support_messages", limit: 1 } }) });
-        if (!cancelled && res.ok) { const json = await res.json(); void json; }
-      } catch { /* backend unavailable in preview */ }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   const submitSupport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -883,7 +896,7 @@ export default function App() {
         <section id="topics" className="border-y border-[var(--line)] bg-[var(--bg-soft)]">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div><p className="mb-2 text-sm font-bold text-[var(--amber)]">جرّب موضوعًا</p><h2 className="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black leading-tight">6 مواضيع من أصل 30</h2></div>
+              <div><p className="mb-2 text-sm font-bold text-[var(--amber)]">جرّب موضوعًا</p><h2 className="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black leading-tight">{topics.length.toLocaleString("ar")} موضوعاً تدريبياً</h2></div>
               <p className="max-w-sm text-sm leading-7 text-[var(--muted)]">اضغط على أي موضوع لتجربته في المؤقت بالأعلى، أو ابدأ به الآن.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
