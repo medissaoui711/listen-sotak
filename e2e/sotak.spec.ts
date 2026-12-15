@@ -79,6 +79,46 @@ test("fill-in practice mode exposes its labelled input fields", async ({ page })
   await expect(page.getByLabel("اكتب مثالك باختصار")).toBeVisible();
 });
 
+test("topic discovery searches Arabic text and filters by existing topic tag", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#topics").scrollIntoViewIfNeeded();
+
+  const search = page.getByRole("searchbox", { name: "ابحث في الموضوعات" });
+  const filter = page.getByLabel("المجال");
+  const count = page.locator("#topic-results-count");
+
+  await expect(count).toContainText("٣٠");
+  await search.fill("الذكاء الاصطناعي");
+  await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
+  await expect(count).toContainText("٢");
+
+  await filter.selectOption("مستقبل");
+  await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
+  await expect(page.locator("#topics [data-topic-index]").nth(0)).toContainText("الشهادة الجامعية");
+
+  await search.fill("كلمة غير موجودة");
+  await expect(page.getByText("لم نعثر على موضوع مطابق")).toBeVisible();
+  await expect(page.locator("#topics [data-topic-index]")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "عرض كل الموضوعات" }).click();
+  await expect(page.locator("#topics [data-topic-index]")).toHaveCount(30);
+  await expect(search).toHaveValue("");
+  await expect(filter).toHaveValue("");
+});
+
+test("selecting a filtered topic preserves its original topic identity and practice behavior", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#topics").scrollIntoViewIfNeeded();
+  await page.getByLabel("المجال").selectOption("مقارنة");
+
+  const topic = page.locator('#topics [data-topic-index="1"]');
+  await expect(topic).toBeVisible();
+  await topic.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#topics [data-topic-index=\"1\"]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#topics [data-topic-index=\"1\"]")).toContainText("هل العمل الحر أفضل من الوظيفة؟");
+});
+
 test("layout has no horizontal document overflow at supported viewport widths", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 375, 768, 1024]) {
