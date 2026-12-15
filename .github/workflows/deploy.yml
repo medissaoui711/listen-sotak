@@ -53,13 +53,11 @@ jobs:
         run: |
           node -e 'const v = require("./npm-audit.json").metadata.vulnerabilities; const blocking = v.moderate + v.high + v.critical; if (blocking > 0) { console.error("Dependency audit failed:", v); process.exit(1); }'
 
-      - name: Cloudflare Pages deployment
+      - name: Deployment placeholder (no deployment performed)
         if: github.ref == 'refs/heads/main'
         run: |
-          echo "Production deployment is managed by the Cloudflare Pages Git integration."
-          echo "Project: listen-sotak"
-          echo "Build command: npm run build"
-          echo "Output directory: dist"
+          echo "No deployment is configured by this workflow."
+          echo "Select and approve Cloudflare Pages or Workers Static Assets before adding deployment steps."
 
   browser-e2e:
     name: Chromium browser checks
