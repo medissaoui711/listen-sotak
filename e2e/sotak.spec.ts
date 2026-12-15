@@ -87,10 +87,10 @@ test("topic discovery searches Arabic text and filters by existing topic tag", a
   const filter = page.getByLabel("المجال");
   const count = page.locator("#topic-results-count");
 
-  await expect(count).toContainText("30");
+  await expect(count).toContainText("٣٠");
   await search.fill("الذكاء الاصطناعي");
   await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
-  await expect(count).toContainText("2");
+  await expect(count).toContainText("٢");
 
   await filter.selectOption("مستقبل");
   await expect(page.locator("#topics [data-topic-index]")).toHaveCount(2);
