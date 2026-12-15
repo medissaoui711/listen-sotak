@@ -484,14 +484,14 @@ export default function App() {
       setSupportError("يرجى تعبئة الاسم والبريد والرسالة.");
       return;
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supportEmail.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.trim())) {
       setSupportError("يرجى إدخال بريد إلكتروني صحيح.");
       return;
     }
 
     const subject = encodeURIComponent(`[صَوْتَك] ${supportType}`);
     const body = encodeURIComponent(
-      `الاسم: ${supportName.trim()}\\nالبريد: ${supportEmail.trim()}\\nنوع الطلب: ${supportType}\\n\\nالرسالة:\\n${supportMessage.trim()}`
+      `الاسم: ${supportName.trim()}\nالبريد: ${supportEmail.trim()}\nنوع الطلب: ${supportType}\n\nالرسالة:\n${supportMessage.trim()}`
     );
     setSupportError(null);
     window.location.href = `mailto:support@sotak.app?subject=${subject}&body=${body}`;
