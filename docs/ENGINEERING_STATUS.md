@@ -19,8 +19,8 @@ Branch: `main`
 | Payments and subscriptions | Not implemented | Displayed plans are informational; no checkout or entitlement system |
 | Social links | Pending real destinations | Placeholder anchors have been made non-interactive |
 | Backend/API | Not implemented | No API service or database implementation is present in the repository |
-| Automated tests | Not implemented | CI currently validates TypeScript and the production build; no unit, integration or E2E suite is configured |
-| Deployment | Not enabled | GitHub Pages is not enabled for this repository; CI is build-only and does not deploy |
+| Automated tests | Initial unit tests implemented | Node built-in test runner covers practice catalogue integrity, slider index wrapping, support validation and mailto encoding; no browser/E2E suite yet |
+| Deployment | Cloudflare target configured | CI conditionally deploys `dist/` to Cloudflare Workers Static Assets when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets exist; production deployment has not yet been verified |
 
 ## Technology and build
 
@@ -39,6 +39,7 @@ npm ci
 npm run dev
 npm run build
 npm run preview
+npm test
 npm audit
 ```
 
@@ -50,11 +51,13 @@ On pushes to `main` and manual workflow dispatch, CI:
 
 1. Installs the exact dependency tree using `npm ci`.
 2. Generates an npm audit JSON report.
-3. Runs TypeScript validation and a production Vite build.
-4. Uploads `dist/`, `package-lock.json`, and the audit report as a short-lived artifact.
-5. Fails the workflow if npm reports moderate, high, or critical dependency vulnerabilities.
+3. Runs Node-based unit tests.
+4. Runs TypeScript validation and a production Vite build.
+5. Uploads `dist/`, `package-lock.json`, and the audit report as a short-lived artifact.
+6. Fails the workflow if npm reports moderate, high, or critical dependency vulnerabilities.
+7. On `main`, deploys `dist/` to Cloudflare Workers when both required GitHub secrets are configured; otherwise it skips deployment.
 
-The latest verified build before this document update completed successfully with zero npm audit findings. The final CI run for this commit must be checked independently.
+The baseline build and npm audit previously passed. The latest run for the current test and Cloudflare changes must be checked independently.
 
 ## Security and privacy notes
 
@@ -68,7 +71,7 @@ The latest verified build before this document update completed successfully wit
 
 These are genuine architecture/product decisions, not implemented assumptions:
 
-1. **Hosting:** enable GitHub Pages, or select another hosting provider that supports the intended backend.
+1. **Hosting:** Cloudflare Workers Static Assets is the selected hosting target. The current pipeline publishes the frontend only.
 2. **Backend and database:** choose the service and data ownership model before implementing accounts, progress synchronization, or support ticket storage.
 3. **Payments:** select the provider, supported countries/currencies, webhook trust model, refunds, and subscription lifecycle before enabling paid plans.
 4. **Social channels:** supply verified destination URLs before making social icons clickable.
@@ -81,4 +84,4 @@ These are genuine architecture/product decisions, not implemented assumptions:
 3. Add accessible keyboard/focus behavior and verify the interface at mobile widths.
 4. Decide whether progress should remain browser-local or become account-backed.
 5. Design and implement backend/API, authentication, and payment only after the decisions above are approved.
-6. Enable deployment only after hosting settings, environment configuration, smoke tests, and rollback procedures are ready.
+6. Configure the GitHub Actions secrets and validate a Cloudflare preview/production deployment before treating the site as live.
