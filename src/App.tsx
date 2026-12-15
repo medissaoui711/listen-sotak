@@ -936,7 +936,7 @@ export default function App() {
                 </div>
                 <button id="topic-reset" type="button" onClick={resetTopicDiscovery} disabled={!topicSearch && !topicFilter} className="rounded-2xl border border-[var(--line)] px-5 py-3 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--amber)] hover:text-[var(--amber-2)] disabled:cursor-not-allowed disabled:opacity-40">إعادة الضبط</button>
               </div>
-              <p id="topic-results-count" className="mt-4 text-sm font-bold text-[var(--muted)]" role="status" aria-live="polite">عرض {visibleTopics.length.toLocaleString("ar")} من {topics.length.toLocaleString("ar")} موضوعاً</p>
+              <p id="topic-results-count" className="mt-4 text-sm font-bold text-[var(--muted)]" role="status" aria-live="polite">عرض {visibleTopics.length.toLocaleString("en")} من {topics.length.toLocaleString("en")} موضوعاً</p>
             </div>
             {visibleTopics.length > 0 ? (
               <div className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
